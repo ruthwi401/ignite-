@@ -29,7 +29,8 @@ h3{margin:0 0 10px;font-size:16px;color:var(--mut);font-weight:600}
 .glass{background:var(--gl);border:1px solid var(--bd);backdrop-filter:blur(12px);border-radius:22px;padding:22px}
 label{display:block;font-weight:600;margin:18px 0}
 input[type=number]{display:block;width:100%;max-width:240px;margin-top:8px;padding:14px 16px;font:700 34px inherit;font-family:inherit;color:var(--tx);background:var(--gl);border:2px solid var(--bd);border-radius:16px}
-input[type=number]:focus{outline:none;border-color:var(--mint)}
+input[type=number]:focus,select:focus{outline:none;border-color:var(--mint)}
+select{display:block;width:100%;max-width:360px;margin-top:8px;padding:14px 16px;font:600 18px inherit;font-family:inherit;color:var(--tx);background:#111a2b;border:2px solid var(--bd);border-radius:14px}select option{background:#111a2b;color:var(--tx)}
 .chk{display:flex;gap:14px;align-items:flex-start;font-weight:400;max-width:58ch;cursor:pointer}
 .chk input{width:24px;height:24px;margin-top:2px;accent-color:var(--hr)}
 .btn{font:700 18px inherit;font-family:inherit;padding:14px 28px;border:0;color:#fff;border-radius:99px;cursor:pointer;margin:6px 8px 6px 0;background:linear-gradient(135deg,var(--hr),#ff8a5c);box-shadow:0 10px 30px -12px var(--hr);transition:transform .15s}
@@ -83,8 +84,31 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;
 .rl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);gap:8px}
 .tips{margin:14px 0}.tips p{margin:14px 0 4px}.tl{margin:0 0 6px;padding-left:22px}.tl li{margin:8px 0}
 @media print{body{background:#fff;color:#000}header,#opsbtn,#vg,#cf,.btn{display:none!important}.glass,.msg{background:none;border-color:#999;backdrop-filter:none}.hero2 b,.pb i{-webkit-print-color-adjust:exact;print-color-adjust:exact}.screen:not(.on){display:none}.note,.lead,small,.hud{color:#333}}
-#opsbtn{position:fixed;right:14px;bottom:14px;z-index:7;opacity:.5}#opsbtn:hover{opacity:1}
-@media(max-width:600px){#steps{display:none}.big{font-size:48px}.cd{font-size:120px}}
+#opsbtn{position:fixed;right:14px;bottom:14px;z-index:7;opacity:.72}#opsbtn:hover{opacity:1}
+.privacy-card{max-width:720px;margin:22px 0;padding:18px 20px;border:1px solid rgba(62,230,196,.35);border-radius:18px;background:rgba(62,230,196,.07)}
+.privacy-card strong{color:var(--mint)}.privacy-card ul{margin:8px 0 0;padding-left:22px;color:var(--mut)}.privacy-card li{margin:5px 0}
+.storage-status{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);padding:7px 12px;border:1px solid var(--bd);border-radius:99px;background:var(--gl)}
+.storage-status:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mint)}
+.storage-status.warn:before{background:var(--amb)}
+.code-chip{display:inline-flex;align-items:center;gap:8px;background:rgba(62,230,196,.12);border:1px solid rgba(62,230,196,.32);padding:8px 13px;border-radius:12px;font-weight:800;letter-spacing:1px;color:var(--mint)}
+.lb-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.lb-tab{border:1px solid var(--bd);background:var(--gl);color:var(--tx);border-radius:99px;padding:9px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer}.lb-tab.active{border-color:var(--mint);background:rgba(62,230,196,.13);color:var(--mint)}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch;margin:18px 0}
+.podium-card{min-width:0;text-align:center;padding:18px 10px;border:1px solid var(--bd);border-radius:18px;background:var(--gl)}
+.podium-card.first{border-color:rgba(255,200,87,.55);background:rgba(255,200,87,.09)}
+.podium-card.second{border-color:rgba(190,205,225,.4)}.podium-card.third{border-color:rgba(213,140,92,.4)}
+.podium-medal{font-size:38px;line-height:1.2}.podium-place{font-size:13px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+.podium-id{display:block;margin:8px 0 2px;font-weight:800;font-size:clamp(12px,2vw,16px);overflow-wrap:anywhere}.podium-score{font-size:25px;font-weight:900}.podium-meta{font-size:12px;color:var(--mut)}
+.empty-place{color:var(--mut);font-size:13px;padding:14px 2px}
+.lb-table-wrap{overflow-x:auto;border:1px solid var(--bd);border-radius:16px}.lb-note{font-size:13px;color:var(--mut)}
+.reward-panel{display:flex;align-items:center;gap:16px;padding:18px;border:1px solid rgba(255,200,87,.4);border-radius:18px;background:rgba(255,200,87,.08);margin:16px 0}.reward-icon{font-size:48px;line-height:1}.reward-panel b{display:block;font-size:19px}
+.celebrate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 45%,rgba(62,230,196,.18),rgba(4,8,18,.86) 65%);backdrop-filter:blur(10px);animation:fadeIn .25s ease}
+.celebrate:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.28) 50%,transparent 80%);opacity:0;animation:prizeFlash .8s ease-out 1}
+@keyframes prizeFlash{0%,100%{opacity:0}35%{opacity:.65}70%{opacity:0}}
+.celebrate-card{position:relative;z-index:1;max-width:440px;width:100%;text-align:center;padding:30px 22px;border-radius:26px;border:1px solid rgba(255,255,255,.24);background:linear-gradient(145deg,#17253b,#101525);box-shadow:0 25px 100px rgba(0,0,0,.5),0 0 35px rgba(255,200,87,.12);animation:popIn .45s cubic-bezier(.2,.9,.2,1.2)}
+.celebrate-icon{font-size:76px;line-height:1.2}.celebrate-card h2{margin:8px 0}.celebrate-card p{color:var(--mut)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes popIn{from{transform:scale(.78) translateY(16px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+@media(max-width:600px){#steps{display:none}.big{font-size:48px}.cd{font-size:120px}.podium{gap:6px}.podium-card{padding:13px 5px}.podium-medal{font-size:30px}.podium-score{font-size:20px}.reward-panel{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.celebrate-card{animation:none!important}.celebrate{animation:none!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero path{stroke-dashoffset:0}}
 </style>
 </head>
@@ -93,7 +117,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;
 <header>
 <div class="logo"><svg viewBox="0 0 46 22" aria-hidden="true"><path d="M0 11h12l4-9 6 18 5-9h19"/></svg>STRESS<i>LESS</i></div>
 <ol id="steps"><li>Consent</li><li>Pulse</li><li>Game</li><li>Pulse</li><li>Results</li></ol>
-<div><button class="btn ghost small" id="snd">Sound on</button><button class="btn ghost small" id="fs">Full screen</button></div>
+<div><button class="btn ghost small" id="lbbtn">🏆 Leaderboards</button><button class="btn ghost small" id="snd">Sound on</button><button class="btn ghost small" id="fs">Full screen</button></div>
 </header>
 <main>
 
@@ -101,16 +125,38 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;
 <h1>How does your body handle a little pressure?</h1>
 <p class="lead">Play one 60-second brain game that gets harder as you go. We check your pulse before and after, then show you what changed and how to settle back down.</p>
 <svg class="hero" viewBox="0 0 700 90" aria-hidden="true"><path d="M0 45H250l16-40 26 80 20-40H700"/></svg>
-<label class="chk"><input type="checkbox" id="consent"><span>The visitor agrees to take part and a teacher is supervising. They can stop at any time.</span></label>
-<button class="btn" id="go" disabled>Begin</button>
+<div class="privacy-card">
+  <strong>🔒 Your privacy comes first</strong>
+  <ul>
+    <li>No name, phone number, email address, home address, date of birth or school roll number is requested.</li>
+    <li>A random STRESSLESS participant code is created for this visit. It is not your school ID.</li>
+    <li>If you agree to local saving, only a broad age band, your game result and the pulse readings you enter are stored in this browser on this device.</li>
+    <li>The public leaderboard shows only your random code, score and accuracy. Pulse readings and age band are never shown there.</li>
+    <li>This first version has no cloud database. Records stay in this browser until deleted or browser data is cleared, and someone using this same device/browser may be able to view them.</li>
+    <li>You can still play without saving. That choice creates no saved record and no leaderboard entry.</li>
+  </ul>
+</div>
+<label class="chk"><input type="checkbox" id="consent"><span>I agree to save the game result and the pulse readings I enter in this browser on this device. I understand the records are not cloud-synced and can be erased.</span></label>
+<p class="note">Taking part is your choice. This activity is for learning and reflection, not a medical test or a diagnosis.</p>
+<p><span class="storage-status" id="storageBadge">Checking local storage…</span></p>
+<button class="btn" id="go" disabled>Begin with local saving</button>
+<button class="btn ghost" id="noSave">Play without saving</button>
 </section>
 
 <section id="pulse1" class="screen">
 <h2>Start with a resting pulse</h2>
-<p class="lead">Ask the visitor to sit quietly for a minute, then measure.</p>
+<p class="lead">Sit comfortably and quietly for about a minute before measuring. You can stop or leave at any point.</p>
+<p>Your random participant code: <span class="code-chip" id="participantCode">SL-••••••</span></p>
 <div class="glass" style="max-width:520px">
 <label style="margin-top:0">Pulse in beats per minute<input id="p1" type="number" inputmode="numeric" min="30" max="220"></label>
-<label>Age in years<input id="age" type="number" inputmode="numeric" min="5" max="99"></label>
+<label>Age band (used only to choose game difficulty)
+<select id="ageBand">
+<option value="">Choose an age band</option>
+<option value="0">5–8 years</option>
+<option value="1">9–13 years</option>
+<option value="2">14 years and above</option>
+</select></label>
+<p class="note">We do not ask for your exact age or date of birth.</p>
 <p class="err" id="e1"></p>
 <button class="btn" id="toPick" style="margin:0">Choose a challenge</button></div>
 </section>
@@ -149,15 +195,32 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;
 <button class="btn" id="recDone" style="display:none">Back to results</button>
 </section>
 
+<section id="leaderboards" class="screen">
+  <h2>🏆 Hall of Fame</h2>
+  <p class="lead">Each game has three podium places. Rankings use score first, accuracy second, then average reaction time. Pulse readings are never shown here.</p>
+  <div id="lbStorage" class="note"></div>
+  <div class="lb-tabs" id="lbTabs"></div>
+  <div id="lbContent"></div>
+  <p><button class="btn ghost" id="lbHome">Back to start</button></p>
+</section>
+
 <section id="ops" class="screen"></section>
 </main>
 <button class="btn ghost small" id="opsbtn">Operator</button>
 
 <script>
 const $=i=>document.getElementById(i),w=ms=>new Promise(r=>setTimeout(r,ms)),now=()=>performance.now();
-const PIN="2026"; // Prototype lock only: anyone can read this. Real login comes with Firebase.
-const DUR=60,EXP=45*6e4,GRP=["5–8","9–13","14+"],PH=["Warm-up","Challenge","Peak pressure","Final push"];
-let S=[],served=0,seq=0,V=null,G,tick,clean,T0=0,recOn=false,ac,mute=false,idle=Date.now();
+const DUR=60,GRP=["5–8","9–13","14+"],PH=["Warm-up","Challenge","Peak pressure","Final push"];
+const STORE_KEY="stressless.local.records.v2";
+function localStorageAvailable(){try{const k="__stressless_storage_test__";localStorage.setItem(k,"1");localStorage.removeItem(k);return true}catch(e){return false}}
+let STORE_OK=localStorageAvailable(),LB_KEY="colour",V=null,G,tick,clean,T0=0,recOn=false,ac,mute=false;
+function loadRecords(){try{const raw=localStorage.getItem(STORE_KEY);const a=raw?JSON.parse(raw):[];return Array.isArray(a)?a.filter(x=>x&&typeof x.id==="string"&&typeof x.gameKey==="string"&&Number.isFinite(Number(x.score))):[]}catch(e){STORE_OK=false;return []}}
+let S=loadRecords();
+function persistRecords(){try{localStorage.setItem(STORE_KEY,JSON.stringify(S));STORE_OK=true;return true}catch(e){STORE_OK=false;return false}}
+function storageLabel(){return STORE_OK?"Saved on this device":"Browser storage unavailable — this result may not survive refresh"}
+function updateStorageBadge(){const el=$("storageBadge");if(el){el.textContent=storageLabel();el.classList.toggle("warn",!STORE_OK)}const lb=$("lbStorage");if(lb)lb.textContent=storageLabel()+". Firebase cloud sync will be added in the next phase."}
+function randomParticipantId(){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let code="";for(let attempt=0;attempt<20;attempt++){const bytes=new Uint8Array(6);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(bytes);else for(let i=0;i<6;i++)bytes[i]=Math.random()*256|0;code=Array.from(bytes,b=>chars[b%chars.length]).join("");if(!S.some(r=>r.id==="SL-"+code))break}return "SL-"+code}
+function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 const press=()=>Math.min(1,(Date.now()-T0)/(DUR*1e3)),phase=t=>t<10?0:t<30?1:t<50?2:3;
 const STEP={welcome:0,pulse1:1,pcheck:1,pick:2,play:2,pulse2:3,report:4,recover:4};
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));const k=STEP[id];
@@ -173,6 +236,14 @@ pop(ok?"+"+(10+bonus):"✕",ok);beep(ok?520+Math.min(G.st,8)*40:V.L?170:0)}
 function confetti(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const c=$("cf"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
 const P=Array.from({length:110},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.6,v:2+Math.random()*3,r:5+Math.random()*6,c:["#ff4d6d","#3ee6c4","#ffc857","#8aa8ff"][Math.random()*4|0],s:Math.random()*6}));let f=0;
 (function d(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.s+=.05)*1.5;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.r,p.r*.6)});if(++f<240)requestAnimationFrame(d);else x.clearRect(0,0,c.width,c.height)})()}
+function averageReaction(r){return Number.isFinite(Number(r.rtMs))&&Number(r.rtMs)>0?Number(r.rtMs):Infinity}
+function compareRecords(a,b){return Number(b.score)-Number(a.score)||Number(b.acc)-Number(a.acc)||averageReaction(a)-averageReaction(b)||Number(a.t)-Number(b.t)}
+function gameLeaders(key){const best=new Map();S.filter(r=>r.gameKey===key&&Number(r.attempts)>0).forEach(r=>{const old=best.get(r.id);if(!old||compareRecords(r,old)<0)best.set(r.id,r)});return [...best.values()].sort(compareRecords).slice(0,3)}
+function medalFor(place){return place===1?{icon:"🥇",name:"Gold Champion",cls:"first"}:place===2?{icon:"🥈",name:"Silver Runner-up",cls:"second"}:{icon:"🥉",name:"Bronze Finisher",cls:"third"}}
+function makePodium(key){const names=[1,2,3],leaders=gameLeaders(key);return `<div class="podium">${names.map(place=>{const r=leaders[place-1],m=medalFor(place);return `<div class="podium-card ${m.cls}"><div class="podium-medal">${m.icon}</div><div class="podium-place">${place}${place===1?"st":place===2?"nd":"rd"} place</div>${r?`<strong class="podium-id">${escapeHTML(r.id)}</strong><div class="podium-score">${Number(r.score).toLocaleString()} pts</div><div class="podium-meta">${Number(r.acc)||0}% accuracy</div>`:`<div class="empty-place">Waiting for a score</div>`}</div>`}).join("")}</div>`}
+function renderLeaderboards(){const keys=Object.keys(GAMES);$("lbTabs").innerHTML=keys.map(k=>`<button class="lb-tab ${k===LB_KEY?"active":""}" data-lb="${k}">${GAMES[k].ic} ${GAMES[k].name}</button>`).join("");const leaders=gameLeaders(LB_KEY);$("lbContent").innerHTML=`<div class="glass"><h3>${GAMES[LB_KEY].name} · Top 3</h3>${makePodium(LB_KEY)}<p class="lb-note">Only the best score per random participant code is counted for this game. Tie-breaks: accuracy, then faster average reaction. Pulse data and age group are private and excluded.</p>${leaders.length?`<div class="lb-table-wrap"><table><thead><tr><th>Place</th><th>Participant code</th><th>Score</th><th>Accuracy</th></tr></thead><tbody>${leaders.map((r,i)=>`<tr><td>${["🥇","🥈","🥉"][i]}</td><td>${escapeHTML(r.id)}</td><td>${Number(r.score).toLocaleString()} pts</td><td>${Number(r.acc)||0}%</td></tr>`).join("")}</tbody></table></div>`:`<p class="note">No completed attempts yet. Be the first to claim a podium place.</p>`}</div>`;updateStorageBadge()}
+function openLeaderboards(key){LB_KEY=key||LB_KEY;renderLeaderboards();show("leaderboards")}
+function celebrate(rank,saved=true,saveChoice=true){const reward=rank>=0?medalFor(rank+1):null;const icon=reward?reward.icon:"✨";const title=reward?reward.name:"Challenge complete!";const sub=reward?`You are currently in ${rank+1}${rank===0?"st":rank===1?"nd":"rd"} place for this game. Keep your participant code safe.`:!saveChoice?"You chose not to save this attempt. It will not appear on the leaderboard.":saved?"Your score is saved on this device. Aim for one of the three podium places.":"Your result could not be saved by this browser. You can still view your personal result.";const o=document.createElement("div");o.className="celebrate";o.innerHTML=`<div class="celebrate-card"><div class="celebrate-icon">${icon}</div><h2>${title}</h2><p>${sub}</p><button class="btn" id="celebrateClose">See my results</button></div>`;document.body.append(o);$("celebrateClose").onclick=()=>o.remove();confetti();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*125));setTimeout(()=>{if(o.isConnected)o.remove()},4200)}
 
 const GAMES={
 colour:{name:"Colour Chaos",ic:"🎨",sk:"Focus under conflict",blurb:"Say the colour, ignore the word.",
@@ -236,27 +307,33 @@ setRule();sw=setInterval(setRule,13000);return()=>{clearTimeout(tm);clearInterva
 /* flow */
 $("snd").onclick=e=>{mute=!mute;e.target.textContent=mute?"Sound off":"Sound on"};
 $("fs").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
-$("consent").onchange=e=>$("go").disabled=!e.target.checked;
-$("go").onclick=()=>{V={id:"SL-"+String(++seq).padStart(3,"0")};show("pulse1");$("p1").focus()};
+$("consent").onchange=e=>syncConsentButton();
+function syncConsentButton(){$("go").disabled=!$("consent").checked||!STORE_OK;$("go").textContent=STORE_OK?"Begin with local saving":"Local saving unavailable"}
+function beginParticipation(save){
+  V={id:randomParticipantId(),save:!!save};
+  $("participantCode").textContent=V.id;
+  show("pulse1");$("p1").focus();
+}
+$("go").onclick=()=>beginParticipation(true);
+$("noSave").onclick=()=>beginParticipation(false);
+$("lbbtn").onclick=()=>openLeaderboards();
+$("lbHome").onclick=()=>reset();
+$("lbTabs").onclick=e=>{const b=e.target.closest("[data-lb]");if(b)openLeaderboards(b.dataset.lb)};
 const okn=(v,lo,hi)=>v!==""&&Number.isInteger(+v)&&+v>=lo&&+v<=hi;
 $("toPick").onclick=()=>{
 if(!okn($("p1").value,30,220)){$("e1").textContent="Enter a pulse between 30 and 220 beats per minute.";return}
-if(!okn($("age").value,5,99)){$("e1").textContent="Enter an age between 5 and 99.";return}
-$("e1").textContent="";V.age=+$("age").value;V.p1=+$("p1").value;V.L=V.age<=8?0:V.age<=13?1:2;V.group=GRP[V.L];pulseCheck();return}
+const band=$("ageBand").value;
+if(band!=="0"&&band!=="1"&&band!=="2"){$("e1").textContent="Choose an age band to set a suitable game difficulty.";return}
+$("e1").textContent="";V.L=Number(band);V.group=GRP[V.L];V.p1=+$("p1").value;pulseCheck();return}
 function toGames(){
 V.pool=Object.keys(GAMES).filter(k=>V.L>0||k!=="multi");
 $("cards").innerHTML=V.pool.map(k=>`<button class="card" data-g="${k}"><span class="ic">${GAMES[k].ic}</span><b>${GAMES[k].name}</b><span>${GAMES[k].blurb}</span><em>${GAMES[k].sk}</em></button>`).join("");
 show("pick")};
-function pulseCheck(){const p=V.p1,[lo,hi]=V.age<=12?[70,118]:[60,100],far=p>hi+20||p<lo-15,st=far?"far":p>hi?"high":p<lo?"low":"ok";V.status=st;
-const T={ok:["Typical for your age","Your resting pulse sits inside the usual range for your age ("+lo+" to "+hi+" bpm). That’s a calm, healthy starting point for the game."],
-high:["A little higher than typical","That’s common when you’re excited, nervous, just walked in, or had something sugary or fizzy. It doesn’t mean anything is wrong. We’ll keep it in mind when we read your change after the game."],
-low:["Lower than typical","People who are very active or sporty often have a slower resting pulse, and that’s normal. If you feel fine, you’re good to play."],
-far:["Please re-check before playing","Rest for two minutes, sit comfortably, and measure again with the supervising adult. If it still reads like this, check with them before playing, especially if you feel dizzy or unwell."]}[st];
-const pos=x=>Math.max(0,Math.min(100,(x-40)/120*100));
-$("pc").innerHTML=`<span class="chip ${st}">${T[0]}</span><div class="pcn">${p}<small style="font-size:22px;letter-spacing:0"> bpm</small></div>
-<div class="rng"><i style="left:${pos(lo)}%;width:${pos(hi)-pos(lo)}%"></i><u style="left:${pos(p)}%"></u></div><div class="rl"><span>40</span><span>Typical for your age: ${lo} to ${hi}</span><span>160</span></div>
-<p>${T[1]}</p><button class="btn" id="pcGo">${far?"The adult says it’s fine, continue":"Continue to the games"}</button><button class="btn ghost" id="pcAgain">Measure again</button>
-<p class="note">These are general guideline ranges, not a medical check. Pulse varies from person to person and from minute to minute.</p>`;
+function pulseCheck(){const p=V.p1;
+$("pc").innerHTML=`<span class="chip ok">Starting reading recorded</span><div class="pcn">${p}<small style="font-size:22px;letter-spacing:0"> bpm</small></div>
+<p>This is simply your starting measurement. Pulse naturally varies with rest, movement, excitement, hydration and many other factors. STRESSLESS does not label it as good or bad.</p>
+<button class="btn" id="pcGo">Continue to the games</button><button class="btn ghost" id="pcAgain">Measure again</button>
+<p class="note">This is not a medical check. If you feel unwell, dizzy, breathless or uncomfortable, stop and tell a trusted adult rather than continuing.</p>`;
 $("pcGo").onclick=toGames;$("pcAgain").onclick=()=>{show("pulse1");$("p1").value="";$("p1").focus()};show("pcheck")}
 $("cards").onclick=e=>{const c=e.target.closest(".card");if(c)openGame(c.dataset.g)};
 $("rand").onclick=()=>openGame(V.pool[Math.random()*V.pool.length|0]);
@@ -267,30 +344,36 @@ function run(){T0=Date.now();G={ok:0,bad:0,st:0,pts:0,rts:[],ph:[[0,0],[0,0],[0,
 tick=setInterval(()=>{const t=(Date.now()-T0)/1e3,left=Math.max(0,DUR-t),p=press();$("clock").textContent=Math.ceil(left);$("bar").style.width=p*100+"%";$("ph").textContent=PH[phase(t)];vig(p,(1.2-.7*p).toFixed(2));
 if(left<=0){halt();show("pulse2");$("p2").focus()}},100)}
 function halt(){clearInterval(tick);if(clean)clean();clean=null;vig(0,1.2)}
-function reset(){recOn=false;V=null;["p1","age","p2"].forEach(i=>$(i).value="");$("consent").checked=false;$("go").disabled=true;$("report").innerHTML="";show("welcome")}
+function clearParticipantInputs(){["p1","ageBand","p2"].forEach(i=>$(i).value="");$("e1").textContent="";$("e2").textContent="";$("participantCode").textContent="SL-••••••"}
+function reset(){recOn=false;V=null;clearParticipantInputs();$("consent").checked=false;$("go").disabled=true;$("report").innerHTML="";show("welcome");updateStorageBadge()}
 $("stop").onclick=()=>{halt();reset()};
 
 $("toReport").onclick=()=>{
 if(!okn($("p2").value,30,220)){$("e2").textContent="Enter a pulse between 30 and 220 beats per minute.";return}
-$("e2").textContent="";V.p2=+$("p2").value;const d=V.p2-V.p1,pct=d/V.p1*100,tot=G.ok+G.bad,A=tot?Math.round(G.ok/tot*100):0,rt=G.rts.length?G.rts.reduce((a,b)=>a+b)/G.rts.length:0;
-S.push({id:V.id,t:Date.now(),group:V.group,game:GAMES[V.game].name,p1:V.p1,p2:V.p2,d,pct:+pct.toFixed(1),score:G.pts,acc:A});served++;
+$("e2").textContent="";V.p2=+$("p2").value;
+const d=V.p2-V.p1,pct=d/V.p1*100,tot=G.ok+G.bad,A=tot?Math.round(G.ok/tot*100):0,rt=G.rts.length?G.rts.reduce((a,b)=>a+b,0)/G.rts.length:null;
+const record={id:V.id,t:Date.now(),group:V.group,gameKey:V.game,game:GAMES[V.game].name,p1:V.p1,p2:V.p2,d,pct:+pct.toFixed(1),score:G.pts,acc:A,rtMs:rt?Math.round(rt):null,correct:G.ok,attempts:tot};
+let saved=false,rank=-1;
+if(V.save){S.push(record);saved=persistRecords();if(saved){const leaders=gameLeaders(V.game);rank=leaders.findIndex(x=>x.id===V.id)}else{S.pop()}}
 const band=d<=-3?"down":d>=3?"up":"same",sg=d>0?"+":"",col={down:"var(--mint)",same:"var(--amb)",up:"var(--hr)"}[band];
 const pa=G.ph.map(([a,b])=>a+b?Math.round(a/(a+b)*100):null),mx=Math.max(V.p1,V.p2);
-let ins="";if(pa[0]!==null&&pa[2]!==null){const x=pa[0]-pa[2];ins=x>=15?`Your accuracy dropped about ${x} points once the pressure peaked. That’s what pressure does to most people.`:x<=-5?"You got sharper as the pressure rose. Nice.":"Your accuracy stayed steady as the pressure rose."}
-const msg={down:"Lovely. Your pulse was lower after the game, so you may have found it calming. Keep making time for things that help you relax.",
-same:"Well done. Your pulse stayed about the same, so you handled the challenge steadily. Keep it up.",
-up:"That’s okay. Games like this get the heart going through excitement and effort, so a higher pulse is a normal response. Your personal reset plan is just below."}[band];
+let ins="";if(pa[0]!==null&&pa[2]!==null){const x=pa[0]-pa[2];ins=x>=15?`Your accuracy was about ${x} percentage points lower in the peak stage than the warm-up stage.`:x<=-5?"Your accuracy was higher in the peak stage than the warm-up stage.":"Your accuracy was broadly steady across the stages."}
+const msg={down:"Your second pulse reading was lower than the first.",same:"Your second pulse reading was close to the first.",up:"Your second pulse reading was higher than the first."}[band];
 const bar=(h,t,s,c)=>`<div class="pb"><b>${t}</b><i style="height:${h}%;${c?"background:"+c:""}"></i><small>${s}</small></div>`;
+const reward=rank>=0?medalFor(rank+1):null;
+const rewardHTML=reward?`<div class="reward-panel"><div class="reward-icon">${reward.icon}</div><div><b>${reward.name} · currently #${rank+1}</b><span>Your score is in the top three for ${GAMES[V.game].name}.</span></div></div>`:V.save&&saved?`<div class="msg"><p style="margin:0">Your score has been saved. The podium has only three places — check the leaderboard to see where you stand.</p></div>`:`<div class="msg"><p style="margin:0">${V.save?"This browser could not save your result, so it was not added to the leaderboard.":"You chose not to save this attempt, so it was not added to the leaderboard."}</p></div>`;
 $("report").innerHTML=`<h2>Your results</h2>
-<div class="hero2"><small>Change in pulse</small><b style="color:${col}">${sg}${d} bpm</b><small>${V.p1} to ${V.p2} bpm · ${sg}${pct.toFixed(1)}%</small></div>
-<div class="two"><div class="glass"><h3>Pulse</h3><div class="bars">${bar(V.p1/mx*85,V.p1,"Before")}${bar(V.p2/mx*85,V.p2,"After","var(--hr)")}</div></div>
-<div class="glass"><h3>Accuracy as the pressure rose</h3><div class="bars">${PH.map((n,i)=>bar((pa[i]||0)*.85,pa[i]===null?"–":pa[i]+"%",n.split(" ")[0],"var(--amb)")).join("")}</div><p class="note" style="margin:10px 0 0">${ins}</p></div></div>
-<div class="stats"><div class="glass stat"><small>${GAMES[V.game].name}</small><b>${G.pts} pts</b></div><div class="glass stat"><small>Correct</small><b>${G.ok} of ${tot}</b></div><div class="glass stat"><small>Average reaction</small><b>${rt?(rt/1000).toFixed(1)+" s":"n/a"}</b></div></div>
-<div class="msg ${band==="up"?"up":""}"><p style="margin:0">${msg}</p></div>${tipCard(band,d,pa)}
-<button class="btn" id="rec">Try the 30-second reset</button><button class="btn ghost" id="prt">Print take-home sheet</button><button class="btn ghost" id="next">Finish, keep my score for the stall</button><button class="btn red" id="erase">Finish and erase my record</button>
-<p class="note">Pulse changes with excitement, movement and effort, so this shows how your body responded to a game, not how stressed you are. It isn’t a medical test.</p>`;
-$("rec").onclick=recover;$("prt").onclick=()=>print();$("next").onclick=reset;$("erase").onclick=()=>{S=S.filter(x=>x.id!==V.id);reset()};show("report");
-setTimeout(()=>document.querySelectorAll(".pb i").forEach(i=>i.style.height=i.style.height),0);if(band!=="up")confetti()};
+<p class="note">Random participant code: <span class="code-chip">${escapeHTML(V.id)}</span></p>
+<div class="hero2"><small>Change in pulse · private reflection</small><b style="color:${col}">${sg}${d} bpm</b><small>${V.p1} to ${V.p2} bpm · ${sg}${pct.toFixed(1)}%</small></div>
+<div class="two"><div class="glass"><h3>Pulse readings</h3><div class="bars">${bar(V.p1/mx*85,V.p1,"Before")}${bar(V.p2/mx*85,V.p2,"After","var(--hr)")}</div></div>
+<div class="glass"><h3>Accuracy across the four stages</h3><div class="bars">${PH.map((n,i)=>bar((pa[i]||0)*.85,pa[i]===null?"–":pa[i]+"%",n.split(" ")[0],"var(--amb)")).join("")}</div><p class="note" style="margin:10px 0 0">${ins}</p></div></div>
+<div class="stats"><div class="glass stat"><small>${GAMES[V.game].name}</small><b>${G.pts} pts</b></div><div class="glass stat"><small>Correct</small><b>${G.ok} of ${tot}</b></div><div class="glass stat"><small>Average reaction</small><b>${rt?(rt/1000).toFixed(2)+" s":"n/a"}</b></div></div>
+${rewardHTML}<div class="msg ${band==="up"?"up":""}"><p style="margin:0">${msg} Pulse can change for many reasons, including movement, excitement and breathing. This comparison does not measure stress, calmness or health.</p></div>${tipCard(band,d,pa)}
+<p class="storage-status ${V.save&&saved?"":"warn"}">${!V.save?"Not saved — this result will not appear on a leaderboard":saved?"✓ "+storageLabel():"⚠ "+storageLabel()}</p>
+<button class="btn" id="rec">Try the 30-second reset</button><button class="btn ghost" id="prt">Print take-home sheet</button><button class="btn" id="next">Finish & view this game’s leaderboard</button><button class="btn red" id="erase">${saved?"Delete my saved result & finish":"Finish without a saved result"}</button>
+<p class="note">${V.save?"Your pulse readings are stored locally for this demo but are never shown on the public leaderboard. This version has no cloud backup yet. Exported CSV files include pulse readings and must be kept private.":"You chose not to save this attempt. It will not appear on the leaderboard and will disappear when you finish."}</p>`;
+$("rec").onclick=recover;$("prt").onclick=()=>print();$("next").onclick=()=>{const k=V.game;V=null;clearParticipantInputs();openLeaderboards(k)};$("erase").onclick=()=>{const k=V.game;if(saved){S=S.filter(x=>x.id!==V.id);const removed=persistRecords();if(!removed)alert("This browser could not confirm deletion from local storage. Please clear this site's browser data or ask the operator for help.")}V=null;clearParticipantInputs();openLeaderboards(k)};show("report");
+setTimeout(()=>document.querySelectorAll(".pb i").forEach(i=>i.style.height=i.style.height),0);celebrate(rank,saved,V.save)};
 
 const TIPS={
 colour:{why:"Colour Chaos makes your brain fight itself. Reading a word is automatic, so ignoring it takes constant effort, and that mental tug-of-war keeps your body on alert.",
@@ -306,7 +389,7 @@ math:{why:"Math Under Fire adds a shrinking timer to mental arithmetic. Worrying
 now:["Breathe in for 4 and out for 6, five times, with your shoulders loose.","Say quietly: ‘One question at a time. A mistake is just information.’ Talking to yourself kindly lowers the pressure.","Press your feet into the floor and notice the chair holding you up. It anchors you in the present."],
 life:["In a test, start with a question you’re sure of to settle your nerves, then go back to the hard ones.","If you blank, stop for one breath and restart from the first step instead of racing."]},
 multi:{why:"Multitask Madness splits your attention across a rule, a shape and a colour. Switching between tasks costs mental energy, and the effort of juggling can speed up your heart.",
-now:["Pick one thing and give it your full attention for 30 seconds: your breathing, a sound, or your feet on the floor.","Try box breathing: in for 4, hold for 4, out for 4, hold for 4. Do 4 rounds.","Name the single next step out loud, like ‘first, open the book’."],
+now:["Pick one thing and give it your full attention for 30 seconds: your breathing, a sound, or your feet on the floor.","Try box breathing: in for 4, hold for 4, out for 4, hold for 4. Do 4 rounds.","Name the single next step out loud, like ‘first, open the book’. "],
 life:["Close extra tabs and put your phone out of reach while studying. Doing one thing at a time is faster and calmer.","Write a short list and do only the top item. The rest can wait."]}};
 const KID={why:"Your brain worked really hard and your heart sped up to help it. That’s a normal, healthy thing.",
 now:["Smell the flower, blow the candle: breathe in slowly through your nose like smelling a flower, then blow out gently like blowing out a candle. Do it 5 times.","Be a robot, then a rag doll: squeeze your whole body tight for 5 seconds, then flop loose.","Give yourself a hug, say ‘I did my best’, and have a few sips of water."],
@@ -314,41 +397,43 @@ life:["Use smell-the-flower breaths when you feel nervous at school or before be
 const HAB=["Move for about 20 minutes most days, like a walk, cycling or sport. Exercise is one of the best natural stress-reducers.","Protect your sleep. Teenagers need around 8 to 10 hours, and screens are best kept out of the last half hour before bed.","Go easy on energy drinks, caffeine and sugar, which can speed up your heart.","When pressure keeps building, talk to someone you trust, like a friend, parent or school counsellor, instead of carrying it alone."];
 const HABK=["Run, jump and play outside every day.","Get a full night’s sleep so your brain can rest.","Drink water and eat regular meals."];
 function tipCard(band,d,pa){const T=TIPS[V.game],kid=V.L===0,li=a=>`<ol class="tl">${a.map(x=>`<li>${x}</li>`).join("")}</ol>`,hab=kid?HABK:HAB;
-if(band!=="up")return `<div class="glass tips"><h3>Keep it going</h3>${li(kid?KID.life:T.life)}<p><b>Daily habits that keep stress lower</b></p>${li(hab)}</div>`;
-const size=d>=20?"Your pulse rose by "+d+" bpm, a big jump, so the game really got your body’s attention.":d>=10?"Your pulse rose by "+d+" bpm, a clear rise.":"Your pulse rose by "+d+" bpm, a small rise, so you stayed fairly calm.";
-const nerve=V.status==="high"||V.status==="far"?" You also started with a higher pulse than typical, so some of this may simply be nerves.":"",slip=pa[0]!==null&&pa[2]!==null&&pa[0]-pa[2]>=15?" Your accuracy slipped at peak pressure too, so practise the first step below before your next big task.":"";
+if(band!=="up")return `<div class="glass tips"><h3>Small ways to reset</h3>${li(kid?KID.life:T.life)}<p><b>Everyday wellbeing habits</b></p>${li(hab)}</div>`;
+const size="Your second reading was "+(d>0?"higher":"different")+" by "+Math.abs(d)+" bpm. A single before-and-after reading cannot tell us how stressed or calm someone feels.";
+const nerve="",slip=pa[0]!==null&&pa[2]!==null&&pa[0]-pa[2]>=15?" Your accuracy was lower in the peak stage than the warm-up stage, so practise the first step below before your next big task.":"";
 return `<div class="glass tips"><h3>Your reset plan after ${GAMES[V.game].name}</h3><p><b>Why your pulse rose.</b> ${kid?KID.why:T.why} ${size}${nerve}${slip}</p>
 <p><b>Do this now (about 2 minutes)</b></p>${li(kid?KID.now:T.now)}<p><b>Use it in real life</b></p>${li(kid?KID.life:T.life)}<p><b>Daily habits that keep stress lower</b></p>${li(hab)}</div>`}
 const REC={
-colour:[["Sit tall and relax your jaw",5],["Breathe in",4,1],["Breathe out",4],["Breathe in",4,1],["Breathe out",4],["Close your eyes if you like. Just breathe",6]],
-reflex:[["Let your shoulders drop",5],["Squeeze your fists",4],["Let go",4],["Roll your shoulders back",5],["Squeeze again",4],["Let go and shake your hands out",5]],
-memory:[["Look away from the screen",5],["Pick one thing you can see",5],["Notice its colour and shape",5],["Breathe in",4,1],["Breathe out",4],["Ready for a fresh start",5]],
-math:[["Breathe in slowly",4,1],["Breathe out",4],["Tell yourself: one step at a time",6],["Breathe in",4,1],["Breathe out",4],["Mistakes are normal. You’re doing fine",5]],
-multi:[["Choose just one thing to focus on",5],["Notice only your breathing",5],["Breathe in",4,1],["Breathe out",4],["One thing at a time is enough",5],["Breathe in, then out",6]]};
+colour:[["Sit tall and relax your jaw",5],["Breathe in",4,1],["Breathe out",4],["Breathe in",4,1],["Breathe out",4],["Close your eyes if you like. Just breathe",9]],
+reflex:[["Let your shoulders drop",5],["Squeeze your fists",4],["Let go",4],["Roll your shoulders back",5],["Squeeze again",4],["Let go and shake your hands out",8]],
+memory:[["Look away from the screen",5],["Pick one thing you can see",5],["Notice its colour and shape",5],["Breathe in",4,1],["Breathe out",4],["Ready for a fresh start",7]],
+math:[["Breathe in slowly",4,1],["Breathe out",4],["Tell yourself: one step at a time",6],["Breathe in",4,1],["Breathe out",4],["Mistakes are normal. You’re doing fine",8]],
+multi:[["Choose just one thing to focus on",5],["Notice only your breathing",5],["Breathe in",4,1],["Breathe out",4],["One thing at a time is enough",5],["Breathe in, then out",7]]};
 async function recover(){show("recover");$("recTip").textContent=V.L===0?KID.why:TIPS[V.game].why;$("recDone").style.display="none";const b=$("breath");recOn=true;
 for(const [t,sec,inh] of REC[V.game]){if(!recOn)return;b.textContent=t;b.style.transitionDuration=sec+"s";b.classList.toggle("in",!!inh);await w(sec*1000)}
 b.classList.remove("in");b.textContent="Well done";$("recDone").style.display=""}
 $("recDone").onclick=()=>{recOn=false;show("report")};
 
-/* operator */
-function ops(){S=S.filter(x=>Date.now()-x.t<EXP);const avg=S.length?(S.reduce((a,s)=>a+s.d,0)/S.length).toFixed(1):"–",acc=S.length?Math.round(S.reduce((a,s)=>a+s.acc,0)/S.length)+"%":"–";
-$("ops").innerHTML=`<h2>Operator panel</h2>
-<div class="stats"><div class="glass stat"><small>Visitors this session</small><b>${served}</b></div><div class="glass stat"><small>Records held</small><b>${S.length}</b></div><div class="glass stat"><small>Average pulse change</small><b>${avg}</b></div><div class="glass stat"><small>Average accuracy</small><b>${acc}</b></div></div>
-${S.length?`<div class="glass" style="overflow-x:auto"><table><tr><th>ID</th><th>Age</th><th>Game</th><th>Before</th><th>After</th><th>Change</th><th>Score</th><th></th></tr>
-${S.map(s=>`<tr><td>${s.id}</td><td>${s.group}</td><td>${s.game}</td><td>${s.p1}</td><td>${s.p2}</td><td>${s.d>0?"+":""}${s.d}</td><td>${s.score}</td><td><button class="btn red small" style="margin:0" data-del="${s.id}">Delete</button></td></tr>`).join("")}</table></div>`:'<p class="lead">No records held.</p>'}
-<p><button class="btn red" id="wipe" ${S.length?"":"disabled"}>Delete all records</button><button class="btn ghost" id="csv">Download CSV</button><button class="btn ghost" id="back">Close panel</button></p>
-<p class="note">Records live only in this browser tab, vanish on refresh and auto-expire after 45 minutes. Names and contact details are never collected, and exact ages aren’t stored, only the age group. This panel’s PIN is a prototype lock, not real security.</p>`}
-$("opsbtn").onclick=()=>{if(prompt("Operator PIN")===PIN){ops();show("ops")}};
-$("ops").onclick=e=>{const d=e.target.dataset.del;
-if(d&&confirm("Permanently delete "+d+"? This can’t be undone.")){S=S.filter(s=>s.id!==d);ops()}
-if(e.target.id==="wipe"&&confirm("Delete ALL "+S.length+" records? This can’t be undone.")){S=[];ops()}
-if(e.target.id==="csv"){const r=[["id","age_group","game","before","after","change","score","accuracy"],...S.map(x=>[x.id,x.group,x.game,x.p1,x.p2,x.d,x.score,x.acc])],a=document.createElement("a");a.href=URL.createObjectURL(new Blob([r.map(x=>x.join(",")).join("\n")],{type:"text/csv"}));a.download="stressless.csv";a.click()}
-if(e.target.id==="back")reset()};
+/* operator dashboard — deliberately labelled as local-only; Firebase Auth will protect the cloud version */
+function csvCell(v){const x=String(v??"");return '"'+x.replace(/"/g,'""')+'"'}
+function downloadCSV(){const headers=["participant_code","created_at","age_group","game","pulse_before_bpm","pulse_after_bpm","pulse_change_bpm","score","accuracy_percent","average_reaction_ms","correct","attempts"];
+const rows=S.map(r=>[r.id,new Date(r.t).toISOString(),r.group,r.game,r.p1,r.p2,r.d,r.score,r.acc,r.rtMs??"",r.correct,r.attempts]);
+const csv="\ufeff"+[headers,...rows].map(row=>row.map(csvCell).join(",")).join("\r\n");const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="stressless-local-records.csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function ops(){const avg=S.length?(S.reduce((a,r)=>a+(Number(r.d)||0),0)/S.length).toFixed(1):"–",acc=S.length?Math.round(S.reduce((a,r)=>a+(Number(r.acc)||0),0)/S.length)+"%":"–";
+$("ops").innerHTML=`<h2>Local operator dashboard</h2>
+<p class="note">This dashboard reads only the records saved in this browser on this device. It is not password-protected in this prototype. Do not treat GitHub Pages/local storage as a secure database. Firebase Authentication and Firestore Rules will be added in the next phase.</p>
+<div class="stats"><div class="glass stat"><small>Saved attempts</small><b>${S.length}</b></div><div class="glass stat"><small>Games represented</small><b>${new Set(S.map(r=>r.gameKey)).size}/5</b></div><div class="glass stat"><small>Average pulse change</small><b>${avg} bpm</b></div><div class="glass stat"><small>Average accuracy</small><b>${acc}</b></div></div>
+<div class="glass"><h3>Podium snapshot</h3>${Object.keys(GAMES).map(k=>`<p><b>${GAMES[k].ic} ${GAMES[k].name}:</b> ${gameLeaders(k).map((r,i)=>`${["🥇","🥈","🥉"][i]} ${escapeHTML(r.id)} — ${r.score} pts`).join(" · ")||"No scores yet"}</p>`).join("")}</div>
+${S.length?`<div class="glass" style="overflow-x:auto;margin-top:14px"><h3>Code-linked local records</h3><table><tr><th>Code</th><th>Age band</th><th>Game</th><th>Before</th><th>After</th><th>Change</th><th>Score</th><th>Accuracy</th></tr>
+${S.slice().sort((a,b)=>b.t-a.t).map(r=>`<tr><td>${escapeHTML(r.id)}</td><td>${escapeHTML(r.group)}</td><td>${escapeHTML(r.game)}</td><td>${r.p1}</td><td>${r.p2}</td><td>${r.d>0?"+":""}${r.d}</td><td>${r.score}</td><td>${r.acc}%</td></tr>`).join("")}</table></div>`:'<p class="lead">No records have been saved yet.</p>'}
+<p><button class="btn" id="csv">Download Excel-compatible CSV</button><button class="btn red" id="wipe" ${S.length?"":"disabled"}>Delete all local records</button><button class="btn ghost" id="back">Close dashboard</button></p>
+<p class="note">CSV includes the private before/after pulse fields and broad age band. Keep the file in a restricted location and do not publish it. The public leaderboard deliberately excludes pulse readings and age band.</p>`}
+$("opsbtn").onclick=()=>{ops();show("ops")};
+$("ops").onclick=e=>{if(e.target.id==="wipe"&&confirm("Delete ALL "+S.length+" locally saved records? This cannot be undone.")){try{localStorage.removeItem(STORE_KEY);S=[];STORE_OK=true;ops();updateStorageBadge()}catch(err){STORE_OK=false;alert("The browser did not allow record deletion. Clear this site's browser data manually.");ops();updateStorageBadge()}}
+if(e.target.id==="csv"){if(confirm("The Excel file includes pulse readings. Keep it private and do not share it publicly. Download now?"))downloadCSV()}if(e.target.id==="back")reset()};
 
-["p1","age"].forEach(i=>$(i).onkeydown=e=>{if(e.key==="Enter")$("toPick").click()});$("p2").onkeydown=e=>{if(e.key==="Enter")$("toReport").click()};
-/* abandoned visitors are erased after 3 idle minutes (not while playing) */
-["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>idle=Date.now()));
-setInterval(()=>{if(V&&!$("play").classList.contains("on")&&Date.now()-idle>18e4){S=S.filter(x=>x.id!==V.id);reset()}},5000);
+["p1","ageBand"].forEach(i=>$(i).onkeydown=e=>{if(e.key==="Enter")$("toPick").click()});$("p2").onkeydown=e=>{if(e.key==="Enter")$("toReport").click()};
+window.addEventListener("storage",e=>{if(e.key!==STORE_KEY)return;S=loadRecords();updateStorageBadge();if($("leaderboards").classList.contains("on"))renderLeaderboards()});
+updateStorageBadge();syncConsentButton();
 </script>
 </body>
 </html>
