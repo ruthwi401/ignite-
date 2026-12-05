@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STRESSLESS – The Human Pressure Lab</title>
+<style>
+:root{--bg:#070b14;--tx:#eaf1ff;--mut:#8da0c4;--hr:#ff4d6d;--mint:#3ee6c4;--amb:#ffc857;--gl:rgba(255,255,255,.07);--bd:rgba(255,255,255,.14);--p:0;--hb:1.2s}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;color:var(--tx);font:17px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:radial-gradient(900px 600px at 12% -10%,#14304f,transparent 60%),radial-gradient(800px 600px at 100% 110%,#3a1230,transparent 60%),var(--bg)}
+#vg{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,transparent 50%,var(--hr) 170%);opacity:calc(var(--p)*.6);animation:hb var(--hb) ease-in-out infinite}
+@keyframes hb{50%{transform:scale(1.05);opacity:calc(var(--p)*.95)}}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:6}
+header{display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:800 22px "Segoe UI",system-ui,sans-serif;letter-spacing:-.5px}.logo i{font-style:normal;color:var(--hr)}
+.logo svg{width:46px;height:22px;fill:none;stroke:var(--hr);stroke-width:3;stroke-linejoin:round}
+#steps{display:flex;gap:6px;list-style:none;margin:0 auto;padding:0;font-size:13px;color:var(--mut)}
+#steps li{padding:4px 12px;border-radius:99px;border:1px solid transparent}
+#steps li.done{color:var(--mint)}#steps li.now{color:var(--tx);background:var(--gl);border-color:var(--bd)}
+header .btn{margin:0}
+main{max-width:900px;margin:0 auto;padding:32px 20px 80px}
+.screen{display:none}.screen.on{display:block;animation:in .4s ease}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+h1{font:800 clamp(34px,6vw,60px)/1.05 "Segoe UI",system-ui,sans-serif;letter-spacing:-1.5px;margin:.1em 0 .3em}
+h2{font:800 clamp(26px,4vw,36px)/1.15 "Segoe UI",system-ui,sans-serif;letter-spacing:-.8px;margin:.1em 0 .4em}
+h3{margin:0 0 10px;font-size:16px;color:var(--mut);font-weight:600}
+.lead{font-size:19px;color:var(--mut);max-width:58ch}
+.glass{background:var(--gl);border:1px solid var(--bd);backdrop-filter:blur(12px);border-radius:22px;padding:22px}
+label{display:block;font-weight:600;margin:18px 0}
+input[type=number]{display:block;width:100%;max-width:240px;margin-top:8px;padding:14px 16px;font:700 34px inherit;font-family:inherit;color:var(--tx);background:var(--gl);border:2px solid var(--bd);border-radius:16px}
+input[type=number]:focus{outline:none;border-color:var(--mint)}
+.chk{display:flex;gap:14px;align-items:flex-start;font-weight:400;max-width:58ch;cursor:pointer}
+.chk input{width:24px;height:24px;margin-top:2px;accent-color:var(--hr)}
+.btn{font:700 18px inherit;font-family:inherit;padding:14px 28px;border:0;color:#fff;border-radius:99px;cursor:pointer;margin:6px 8px 6px 0;background:linear-gradient(135deg,var(--hr),#ff8a5c);box-shadow:0 10px 30px -12px var(--hr);transition:transform .15s}
+.btn:hover:not(:disabled){transform:translateY(-2px)}.btn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:var(--gl);border:1px solid var(--bd);box-shadow:none}.btn.small{font-size:14px;padding:8px 16px}.btn.red{background:#b4232f}
+:focus-visible{outline:3px solid var(--amb);outline-offset:3px}
+.err{color:var(--hr);font-weight:600;min-height:1.5em}
+.hero{width:100%;height:90px;margin:10px 0 20px}.hero path{fill:none;stroke:var(--hr);stroke-width:3;stroke-linejoin:round;stroke-dasharray:760;stroke-dashoffset:760;animation:ecg 3.2s linear infinite;filter:drop-shadow(0 0 6px var(--hr))}
+@keyframes ecg{60%,100%{stroke-dashoffset:0}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:18px 0}
+.card{text-align:left;font:inherit;color:inherit;cursor:pointer;background:var(--gl);border:1px solid var(--bd);border-radius:20px;padding:20px;transition:.2s}
+.card:hover{border-color:var(--mint);transform:translateY(-4px);background:rgba(62,230,196,.08)}
+.card .ic{font-size:34px;display:block}.card b{display:block;font-size:20px;margin:6px 0 2px}.card span{color:var(--mut);font-size:15px}.card em{display:block;margin-top:8px;font-size:13px;color:var(--mint);font-style:normal}
+.hud{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.hud small{display:block;color:var(--mut);font-size:13px}.hud b{font-size:22px}
+#clock{font-size:46px;line-height:1;color:var(--hr);font-variant-numeric:tabular-nums}#score{font-size:30px}
+.gauge{height:10px;background:var(--gl);border-radius:9px;overflow:hidden;margin:10px 0 16px}.gauge i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--amb),var(--hr))}
+.stage{position:relative;overflow:hidden;min-height:420px;text-align:center;padding:26px;border-radius:26px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid var(--bd)}
+.stage.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pop{position:absolute;top:70px;font-weight:800;font-size:26px;pointer-events:none;animation:up .8s forwards}.pop.g{color:var(--mint)}.pop.b{color:var(--hr)}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+.cd{font:800 170px/1.4 "Segoe UI",system-ui;color:var(--mint);text-shadow:0 0 40px var(--mint)}
+.big{font:800 72px/1.2 "Segoe UI",system-ui;margin:20px 0;min-height:90px;letter-spacing:-1px}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.row button{font:700 22px inherit;font-family:inherit;padding:16px 28px;border-radius:16px;min-width:120px;color:var(--tx);background:var(--gl);border:2px solid var(--bd);cursor:pointer}
+.row button:hover{border-color:var(--mint)}.row button:active{background:rgba(62,230,196,.2)}
+.rule{background:rgba(255,200,87,.15);border:2px solid var(--amb);padding:10px;border-radius:14px;font-weight:700;color:var(--amb)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:360px;margin:10px auto}
+.cell{aspect-ratio:1;border-radius:20px;border:2px solid var(--bd);background:var(--gl);font-size:42px;color:#fff;cursor:pointer}
+.cell.good{background:var(--mint);box-shadow:0 0 30px var(--mint);color:#052}.cell.bad{background:var(--hr);box-shadow:0 0 30px var(--hr)}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:340px;margin:14px auto}
+.pad{aspect-ratio:1.3;border:0;border-radius:20px;opacity:.3;cursor:pointer;transition:opacity .1s,box-shadow .1s}.pad.on{opacity:1;box-shadow:0 0 40px currentColor}
+.p0{background:#ff4d6d;color:#ff4d6d}.p1{background:#5aa9ff;color:#5aa9ff}.p2{background:#4ade80;color:#4ade80}.p3{background:#facc15;color:#facc15}
+.hero2{text-align:center;margin:10px 0 22px}.hero2 b{display:block;font:800 clamp(54px,12vw,110px)/1 "Segoe UI",system-ui;letter-spacing:-3px}.hero2 small{color:var(--mut)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.bars{display:flex;gap:12px;align-items:flex-end;height:150px}
+.pb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;text-align:center}
+.pb i{display:block;width:100%;min-height:4px;border-radius:10px 10px 4px 4px;background:var(--mint);transition:height .8s}
+.pb b{font-size:15px}.pb small{font-size:11px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:14px 0}
+.stat small{color:var(--mut)}.stat b{display:block;font-size:30px}
+.msg{border-left:5px solid var(--mint);padding:14px 18px;border-radius:4px 16px 16px 4px;background:var(--gl);margin:14px 0}.msg.up{border-color:var(--amb)}
+.note{font-size:14px;color:var(--mut);max-width:64ch}
+.orb{width:240px;height:240px;margin:30px auto;border-radius:50%;display:grid;place-items:center;text-align:center;padding:26px;line-height:1.3;font-weight:700;background:radial-gradient(circle at 35% 30%,#7ff5dd,var(--mint) 60%,#0f766e);color:#042f2a;box-shadow:0 0 70px rgba(62,230,196,.5);transition:transform 4s ease-in-out}
+.orb.in{transform:scale(1.35)}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;border-bottom:1px solid var(--bd);text-align:left}th{color:var(--mut);font-weight:600}
+.chip{display:inline-block;padding:6px 16px;border-radius:99px;font-weight:700;font-size:15px;margin-bottom:6px}
+.chip.ok{background:rgba(62,230,196,.18);color:var(--mint)}.chip.high,.chip.low{background:rgba(255,200,87,.18);color:var(--amb)}.chip.far{background:rgba(255,77,109,.2);color:var(--hr)}
+.pcn{font:800 clamp(64px,14vw,120px)/1 "Segoe UI",system-ui;letter-spacing:-3px}
+.rng{position:relative;height:14px;background:var(--gl);border-radius:9px;margin:30px 0 8px}.rng i{position:absolute;top:0;bottom:0;background:rgba(62,230,196,.45);border-radius:9px}
+.rng u{position:absolute;top:-8px;width:6px;height:30px;margin-left:-3px;background:#fff;border-radius:4px;box-shadow:0 0 12px #fff}
+.rl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);gap:8px}
+.tips{margin:14px 0}.tips p{margin:14px 0 4px}.tl{margin:0 0 6px;padding-left:22px}.tl li{margin:8px 0}
+@media print{body{background:#fff;color:#000}header,#opsbtn,#vg,#cf,.btn{display:none!important}.glass,.msg{background:none;border-color:#999;backdrop-filter:none}.hero2 b,.pb i{-webkit-print-color-adjust:exact;print-color-adjust:exact}.screen:not(.on){display:none}.note,.lead,small,.hud{color:#333}}
+#opsbtn{position:fixed;right:14px;bottom:14px;z-index:7;opacity:.5}#opsbtn:hover{opacity:1}
+@media(max-width:600px){#steps{display:none}.big{font-size:48px}.cd{font-size:120px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div id="vg"></div><canvas id="cf"></canvas>
+<header>
+<div class="logo"><svg viewBox="0 0 46 22" aria-hidden="true"><path d="M0 11h12l4-9 6 18 5-9h19"/></svg>STRESS<i>LESS</i></div>
+<ol id="steps"><li>Consent</li><li>Pulse</li><li>Game</li><li>Pulse</li><li>Results</li></ol>
+<div><button class="btn ghost small" id="snd">Sound on</button><button class="btn ghost small" id="fs">Full screen</button></div>
+</header>
+<main>
+
+<section id="welcome" class="screen on">
+<h1>How does your body handle a little pressure?</h1>
+<p class="lead">Play one 60-second brain game that gets harder as you go. We check your pulse before and after, then show you what changed and how to settle back down.</p>
+<svg class="hero" viewBox="0 0 700 90" aria-hidden="true"><path d="M0 45H250l16-40 26 80 20-40H700"/></svg>
+<label class="chk"><input type="checkbox" id="consent"><span>The visitor agrees to take part and a teacher is supervising. They can stop at any time.</span></label>
+<button class="btn" id="go" disabled>Begin</button>
+</section>
+
+<section id="pulse1" class="screen">
+<h2>Start with a resting pulse</h2>
+<p class="lead">Ask the visitor to sit quietly for a minute, then measure.</p>
+<div class="glass" style="max-width:520px">
+<label style="margin-top:0">Pulse in beats per minute<input id="p1" type="number" inputmode="numeric" min="30" max="220"></label>
+<label>Age in years<input id="age" type="number" inputmode="numeric" min="5" max="99"></label>
+<p class="err" id="e1"></p>
+<button class="btn" id="toPick" style="margin:0">Choose a challenge</button></div>
+</section>
+
+<section id="pcheck" class="screen"><h2>Your resting pulse</h2><div class="glass" id="pc"></div></section>
+
+<section id="pick" class="screen">
+<h2>Pick your challenge</h2>
+<p class="lead">Each lasts 60 seconds. The pressure builds through four stages: warm-up, challenge, peak and final push.</p>
+<div class="cards" id="cards"></div>
+<button class="btn ghost" id="rand">Surprise me</button>
+</section>
+
+<section id="play" class="screen">
+<div class="hud"><div><small id="ph">Warm-up</small><b id="gname"></b></div><b id="streak"></b><div><small>Score</small><b id="score">0</b></div><div><small>Seconds</small><b id="clock">60</b></div></div>
+<div class="gauge" title="Pressure"><i id="bar"></i></div>
+<div class="stage" id="stage"></div>
+<button class="btn ghost small" id="stop" style="margin-top:14px">Stop and leave</button>
+</section>
+
+<section id="pulse2" class="screen">
+<h2>Time’s up. Check the pulse again.</h2>
+<p class="lead">Measure straight away, using the same method as before.</p>
+<div class="glass" style="max-width:520px">
+<label style="margin-top:0">Pulse in beats per minute<input id="p2" type="number" inputmode="numeric" min="30" max="220"></label>
+<p class="err" id="e2"></p>
+<button class="btn" id="toReport" style="margin:0">Show my results</button></div>
+</section>
+
+<section id="report" class="screen"></section>
+
+<section id="recover" class="screen" style="text-align:center">
+<h2>30-second reset</h2>
+<p class="lead" id="recTip" style="margin:0 auto"></p>
+<div class="orb" id="breath">Get ready</div>
+<button class="btn" id="recDone" style="display:none">Back to results</button>
+</section>
+
+<section id="ops" class="screen"></section>
+</main>
+<button class="btn ghost small" id="opsbtn">Operator</button>
+
+<script>
+const $=i=>document.getElementById(i),w=ms=>new Promise(r=>setTimeout(r,ms)),now=()=>performance.now();
+const PIN="2026"; // Prototype lock only: anyone can read this. Real login comes with Firebase.
+const DUR=60,EXP=45*6e4,GRP=["5–8","9–13","14+"],PH=["Warm-up","Challenge","Peak pressure","Final push"];
+let S=[],served=0,seq=0,V=null,G,tick,clean,T0=0,recOn=false,ac,mute=false,idle=Date.now();
+const press=()=>Math.min(1,(Date.now()-T0)/(DUR*1e3)),phase=t=>t<10?0:t<30?1:t<50?2:3;
+const STEP={welcome:0,pulse1:1,pcheck:1,pick:2,play:2,pulse2:3,report:4,recover:4};
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));const k=STEP[id];
+document.querySelectorAll("#steps li").forEach((l,i)=>l.className=k===undefined?"":i<k?"done":i===k?"now":"");scrollTo(0,0)}
+function vig(p,hb){document.body.style.setProperty("--p",p);document.body.style.setProperty("--hb",hb+"s")}
+function beep(f,d=.09){if(mute||!f)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function pop(t,ok){const e=document.createElement("span");e.className="pop "+(ok?"g":"b");e.textContent=t;e.style.left=20+Math.random()*60+"%";$("stage").append(e);setTimeout(()=>e.remove(),800)}
+function shake(){const s=$("stage");s.classList.remove("shake");void s.offsetWidth;s.classList.add("shake")}
+function hit(ok,rt){const p=phase(press()*DUR),bonus=G.st>=4?5:0;G.ph[p][ok?0:1]++;
+if(ok){G.ok++;G.st++;G.pts+=10+bonus}else{G.bad++;G.st=0;shake()}
+if(rt)G.rts.push(rt);$("score").textContent=G.pts;$("streak").textContent=G.st>=3?"🔥 "+G.st+" in a row":"";
+pop(ok?"+"+(10+bonus):"✕",ok);beep(ok?520+Math.min(G.st,8)*40:V.L?170:0)}
+function confetti(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const c=$("cf"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+const P=Array.from({length:110},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.6,v:2+Math.random()*3,r:5+Math.random()*6,c:["#ff4d6d","#3ee6c4","#ffc857","#8aa8ff"][Math.random()*4|0],s:Math.random()*6}));let f=0;
+(function d(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.s+=.05)*1.5;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.r,p.r*.6)});if(++f<240)requestAnimationFrame(d);else x.clearRect(0,0,c.width,c.height)})()}
+
+const GAMES={
+colour:{name:"Colour Chaos",ic:"🎨",sk:"Focus under conflict",blurb:"Say the colour, ignore the word.",
+how:"A colour word appears in a coloured font. Tap the colour you SEE, not the word you read.",
+init(st,L){const C=[["RED","#ff5a63"],["BLUE","#5aa9ff"],["GREEN","#4ade80"],["YELLOW","#facc15"]];
+st.innerHTML='<div class="big" id="wd"></div><div class="row" id="bt"></div>';let j,t0;
+C.forEach((c,i)=>{const b=document.createElement("button");b.textContent=c[0];b.onclick=()=>{hit(i===j,now()-t0);nx()};$("bt").append(b)});
+function nx(){j=Math.random()*4|0;const same=Math.random()<(L?.15:.5),word=same?j:(j+1+Math.random()*3|0)%4;
+$("wd").textContent=C[word][0];$("wd").style.color=C[j][1];t0=now()}nx()}},
+reflex:{name:"Reflex Rush",ic:"⚡",sk:"Speed and self-control",blurb:"Tap green dots. Dodge red crosses.",
+how:"Green dots flash on the grid. Tap them fast. Never tap a red cross. It speeds up.",
+init(st,L){st.innerHTML='<div class="grid" id="gd"></div>';const g=$("gd");
+for(let i=0;i<9;i++){const c=document.createElement("button");c.className="cell";c.onclick=()=>{if(cur&&cur.c===c){hit(!cur.bad,now()-t0);sp()}};g.append(c)}
+const cells=[...g.children];let d=[1500,1150,900][L],cur=null,t0,tm;
+function sp(){clearTimeout(tm);if(cur){cur.c.className="cell";cur.c.textContent=""}
+const c=cells[Math.random()*9|0],bad=L>0&&Math.random()<.25;c.className="cell "+(bad?"bad":"good");c.textContent=bad?"✕":"●";
+cur={c,bad};t0=now();d=Math.max(480,d*.97);tm=setTimeout(()=>{if(!cur.bad)hit(false);sp()},d)}
+sp();return()=>clearTimeout(tm)}},
+memory:{name:"Memory Meltdown",ic:"🧠",sk:"Working memory",blurb:"Copy a growing pattern of lights.",
+how:"Watch the pads light up, then tap them in the same order. The pattern grows each round.",
+init(st,L){st.innerHTML='<p id="mm" style="font-weight:700;font-size:20px"></p><div class="pads" id="pd"></div>';
+const P=[],q=[],sp0=[800,600,450][L];let pos=0,busy=true,alive=true;
+for(let i=0;i<4;i++){const b=document.createElement("button");b.className="pad p"+i;b.setAttribute("aria-label","Pad "+(i+1));
+b.onclick=()=>{if(busy)return;if(i===q[pos]){hit(true);if(++pos===q.length)add()}else{hit(false);play()}};P.push(b);$("pd").append(b)}
+const r=()=>Math.random()*4|0;
+async function play(){const sp=sp0*(1-.35*press());busy=true;$("mm").textContent="Watch…";await w(600);
+for(const i of q){if(!alive)return;P[i].classList.add("on");await w(sp*.6);P[i].classList.remove("on");await w(sp*.4)}
+if(!alive)return;busy=false;pos=0;$("mm").textContent="Your turn"}
+function add(){q.push(r());play()}
+q.push(r());if(L)q.push(r());play();return()=>alive=false}},
+math:{name:"Math Under Fire",ic:"➗",sk:"Thinking against the clock",blurb:"Quick sums, shrinking timer.",
+how:"Pick the right answer before the little bar runs out. Wrong or late counts as a miss.",
+init(st,L){st.innerHTML='<div class="big" id="q"></div><div class="row" id="o"></div><div class="gauge" style="max-width:300px;margin:22px auto"><i id="qb" style="width:100%;background:var(--hr)"></i></div>';
+const lim=[10,20,50][L],tl0=[9000,6000,5000][L];let tm,t0,ans,tl;
+function nx(){clearTimeout(tm);tl=tl0*(1-.45*press());let a=1+Math.random()*lim|0,b=1+Math.random()*lim|0;
+const op=["+","−","×"][L?Math.random()*3|0:Math.random()*2|0];
+if(op==="×"){a=2+Math.random()*(L?10:4)|0;b=2+Math.random()*(L?10:4)|0}
+if(op==="−"&&b>a)[a,b]=[b,a];
+ans=op==="+"?a+b:op==="−"?a-b:a*b;$("q").textContent=a+" "+op+" "+b;
+const s=new Set([ans]);while(s.size<4)s.add(ans+(Math.random()*7|0)-3);
+const o=$("o");o.innerHTML="";[...s].sort(()=>Math.random()-.5).forEach(v=>{const bn=document.createElement("button");bn.textContent=v;bn.onclick=()=>{hit(v===ans,now()-t0);nx()};o.append(bn)});
+const qb=$("qb");qb.style.transition="none";qb.style.width="100%";void qb.offsetWidth;qb.style.transition="width "+tl+"ms linear";qb.style.width="0";
+t0=now();tm=setTimeout(()=>{hit(false);nx()},tl)}
+nx();return()=>clearTimeout(tm)}},
+multi:{name:"Multitask Madness",ic:"🎯",sk:"Divided attention",blurb:"Follow a rule that keeps changing.",
+how:"A shape appears. Tap YES or NO depending on the rule at the top. The rule changes now and then, so keep an eye on it.",
+init(st,L){const S3=["▲","●","■"],C=[["red","#ff5a63"],["blue","#5aa9ff"],["green","#4ade80"]];
+st.innerHTML='<div class="rule" id="ru"></div><div class="big" id="sh"></div><div class="row"><button id="y">YES</button><button id="n">NO</button></div>';
+const per0=[2800,2200,1700][L];let rule,tS,tC,cur,t0,done=false,tm,sw;
+function setRule(){rule=Math.random()<.5?"shape":"colour";tS=Math.random()*3|0;tC=Math.random()*3|0;
+$("ru").textContent=rule==="shape"?"YES if the SHAPE is "+S3[tS]:"YES if the COLOUR is "+C[tC][0];nx()}
+function nx(){clearTimeout(tm);let i=Math.random()*3|0,j=Math.random()*3|0;
+if(Math.random()<.4){if(rule==="shape")i=tS;else j=tC}
+cur=rule==="shape"?i===tS:j===tC;const e=$("sh");e.textContent=S3[i];e.style.color=C[j][1];done=false;t0=now();
+tm=setTimeout(()=>{if(!done)hit(false);nx()},per0*(1-.4*press()))}
+function ans(v){if(done)return;done=true;hit(v===cur,now()-t0);nx()}
+$("y").onclick=()=>ans(true);$("n").onclick=()=>ans(false);
+setRule();sw=setInterval(setRule,13000);return()=>{clearTimeout(tm);clearInterval(sw)}}}
+};
+
+/* flow */
+$("snd").onclick=e=>{mute=!mute;e.target.textContent=mute?"Sound off":"Sound on"};
+$("fs").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
+$("consent").onchange=e=>$("go").disabled=!e.target.checked;
+$("go").onclick=()=>{V={id:"SL-"+String(++seq).padStart(3,"0")};show("pulse1");$("p1").focus()};
+const okn=(v,lo,hi)=>v!==""&&Number.isInteger(+v)&&+v>=lo&&+v<=hi;
+$("toPick").onclick=()=>{
+if(!okn($("p1").value,30,220)){$("e1").textContent="Enter a pulse between 30 and 220 beats per minute.";return}
+if(!okn($("age").value,5,99)){$("e1").textContent="Enter an age between 5 and 99.";return}
+$("e1").textContent="";V.age=+$("age").value;V.p1=+$("p1").value;V.L=V.age<=8?0:V.age<=13?1:2;V.group=GRP[V.L];pulseCheck();return}
+function toGames(){
+V.pool=Object.keys(GAMES).filter(k=>V.L>0||k!=="multi");
+$("cards").innerHTML=V.pool.map(k=>`<button class="card" data-g="${k}"><span class="ic">${GAMES[k].ic}</span><b>${GAMES[k].name}</b><span>${GAMES[k].blurb}</span><em>${GAMES[k].sk}</em></button>`).join("");
+show("pick")};
+function pulseCheck(){const p=V.p1,[lo,hi]=V.age<=12?[70,118]:[60,100],far=p>hi+20||p<lo-15,st=far?"far":p>hi?"high":p<lo?"low":"ok";V.status=st;
+const T={ok:["Typical for your age","Your resting pulse sits inside the usual range for your age ("+lo+" to "+hi+" bpm). That’s a calm, healthy starting point for the game."],
+high:["A little higher than typical","That’s common when you’re excited, nervous, just walked in, or had something sugary or fizzy. It doesn’t mean anything is wrong. We’ll keep it in mind when we read your change after the game."],
+low:["Lower than typical","People who are very active or sporty often have a slower resting pulse, and that’s normal. If you feel fine, you’re good to play."],
+far:["Please re-check before playing","Rest for two minutes, sit comfortably, and measure again with the supervising adult. If it still reads like this, check with them before playing, especially if you feel dizzy or unwell."]}[st];
+const pos=x=>Math.max(0,Math.min(100,(x-40)/120*100));
+$("pc").innerHTML=`<span class="chip ${st}">${T[0]}</span><div class="pcn">${p}<small style="font-size:22px;letter-spacing:0"> bpm</small></div>
+<div class="rng"><i style="left:${pos(lo)}%;width:${pos(hi)-pos(lo)}%"></i><u style="left:${pos(p)}%"></u></div><div class="rl"><span>40</span><span>Typical for your age: ${lo} to ${hi}</span><span>160</span></div>
+<p>${T[1]}</p><button class="btn" id="pcGo">${far?"The adult says it’s fine, continue":"Continue to the games"}</button><button class="btn ghost" id="pcAgain">Measure again</button>
+<p class="note">These are general guideline ranges, not a medical check. Pulse varies from person to person and from minute to minute.</p>`;
+$("pcGo").onclick=toGames;$("pcAgain").onclick=()=>{show("pulse1");$("p1").value="";$("p1").focus()};show("pcheck")}
+$("cards").onclick=e=>{const c=e.target.closest(".card");if(c)openGame(c.dataset.g)};
+$("rand").onclick=()=>openGame(V.pool[Math.random()*V.pool.length|0]);
+function openGame(k){V.game=k;const g=GAMES[k];show("play");$("gname").textContent=g.name;$("clock").textContent=DUR;$("bar").style.width="0";$("score").textContent="0";$("streak").textContent="";$("ph").textContent="Get ready";
+$("stage").innerHTML=`<div style="font-size:60px">${g.ic}</div><h2>${g.name}</h2><p class="lead" style="margin:0 auto 22px">${g.how}</p><button class="btn" id="start">Start (${DUR} seconds)</button>`;
+$("start").onclick=async()=>{const id=V.id,st=$("stage");for(const n of [3,2,1]){st.innerHTML='<div class="cd">'+n+'</div>';beep(440,.12);await w(800);if(!V||V.id!==id)return}run()}}
+function run(){T0=Date.now();G={ok:0,bad:0,st:0,pts:0,rts:[],ph:[[0,0],[0,0],[0,0],[0,0]]};$("stage").innerHTML="";clean=GAMES[V.game].init($("stage"),V.L)||null;
+tick=setInterval(()=>{const t=(Date.now()-T0)/1e3,left=Math.max(0,DUR-t),p=press();$("clock").textContent=Math.ceil(left);$("bar").style.width=p*100+"%";$("ph").textContent=PH[phase(t)];vig(p,(1.2-.7*p).toFixed(2));
+if(left<=0){halt();show("pulse2");$("p2").focus()}},100)}
+function halt(){clearInterval(tick);if(clean)clean();clean=null;vig(0,1.2)}
+function reset(){recOn=false;V=null;["p1","age","p2"].forEach(i=>$(i).value="");$("consent").checked=false;$("go").disabled=true;$("report").innerHTML="";show("welcome")}
+$("stop").onclick=()=>{halt();reset()};
+
+$("toReport").onclick=()=>{
+if(!okn($("p2").value,30,220)){$("e2").textContent="Enter a pulse between 30 and 220 beats per minute.";return}
+$("e2").textContent="";V.p2=+$("p2").value;const d=V.p2-V.p1,pct=d/V.p1*100,tot=G.ok+G.bad,A=tot?Math.round(G.ok/tot*100):0,rt=G.rts.length?G.rts.reduce((a,b)=>a+b)/G.rts.length:0;
+S.push({id:V.id,t:Date.now(),group:V.group,game:GAMES[V.game].name,p1:V.p1,p2:V.p2,d,pct:+pct.toFixed(1),score:G.pts,acc:A});served++;
+const band=d<=-3?"down":d>=3?"up":"same",sg=d>0?"+":"",col={down:"var(--mint)",same:"var(--amb)",up:"var(--hr)"}[band];
+const pa=G.ph.map(([a,b])=>a+b?Math.round(a/(a+b)*100):null),mx=Math.max(V.p1,V.p2);
+let ins="";if(pa[0]!==null&&pa[2]!==null){const x=pa[0]-pa[2];ins=x>=15?`Your accuracy dropped about ${x} points once the pressure peaked. That’s what pressure does to most people.`:x<=-5?"You got sharper as the pressure rose. Nice.":"Your accuracy stayed steady as the pressure rose."}
+const msg={down:"Lovely. Your pulse was lower after the game, so you may have found it calming. Keep making time for things that help you relax.",
+same:"Well done. Your pulse stayed about the same, so you handled the challenge steadily. Keep it up.",
+up:"That’s okay. Games like this get the heart going through excitement and effort, so a higher pulse is a normal response. Your personal reset plan is just below."}[band];
+const bar=(h,t,s,c)=>`<div class="pb"><b>${t}</b><i style="height:${h}%;${c?"background:"+c:""}"></i><small>${s}</small></div>`;
+$("report").innerHTML=`<h2>Your results</h2>
+<div class="hero2"><small>Change in pulse</small><b style="color:${col}">${sg}${d} bpm</b><small>${V.p1} to ${V.p2} bpm · ${sg}${pct.toFixed(1)}%</small></div>
+<div class="two"><div class="glass"><h3>Pulse</h3><div class="bars">${bar(V.p1/mx*85,V.p1,"Before")}${bar(V.p2/mx*85,V.p2,"After","var(--hr)")}</div></div>
+<div class="glass"><h3>Accuracy as the pressure rose</h3><div class="bars">${PH.map((n,i)=>bar((pa[i]||0)*.85,pa[i]===null?"–":pa[i]+"%",n.split(" ")[0],"var(--amb)")).join("")}</div><p class="note" style="margin:10px 0 0">${ins}</p></div></div>
+<div class="stats"><div class="glass stat"><small>${GAMES[V.game].name}</small><b>${G.pts} pts</b></div><div class="glass stat"><small>Correct</small><b>${G.ok} of ${tot}</b></div><div class="glass stat"><small>Average reaction</small><b>${rt?(rt/1000).toFixed(1)+" s":"n/a"}</b></div></div>
+<div class="msg ${band==="up"?"up":""}"><p style="margin:0">${msg}</p></div>${tipCard(band,d,pa)}
+<button class="btn" id="rec">Try the 30-second reset</button><button class="btn ghost" id="prt">Print take-home sheet</button><button class="btn ghost" id="next">Finish, keep my score for the stall</button><button class="btn red" id="erase">Finish and erase my record</button>
+<p class="note">Pulse changes with excitement, movement and effort, so this shows how your body responded to a game, not how stressed you are. It isn’t a medical test.</p>`;
+$("rec").onclick=recover;$("prt").onclick=()=>print();$("next").onclick=reset;$("erase").onclick=()=>{S=S.filter(x=>x.id!==V.id);reset()};show("report");
+setTimeout(()=>document.querySelectorAll(".pb i").forEach(i=>i.style.height=i.style.height),0);if(band!=="up")confetti()};
+
+const TIPS={
+colour:{why:"Colour Chaos makes your brain fight itself. Reading a word is automatic, so ignoring it takes constant effort, and that mental tug-of-war keeps your body on alert.",
+now:["Let your tongue drop from the roof of your mouth and unclench your jaw. Most people clamp it without noticing.","Breathe in through your nose for 4 counts, then out slowly for 6. The longer out-breath tells your body to slow down. Do 5 rounds.","Look at something far away, like a window or the horizon, for 20 seconds so your eyes and mind stop narrowing."],
+life:["When two things pull at you at once, like a message and homework, say out loud which one comes first. Naming the priority ends the tug-of-war.","Before an exam, use the waiting time for 5 slow breaths with a longer exhale."]},
+reflex:{why:"Reflex Rush gives you fractions of a second to decide, and your body answers with adrenaline: a faster heart and tense hands and shoulders. It’s a normal alert response that settles once the deadline is gone.",
+now:["Shake out your hands for 10 seconds, then let your shoulders drop away from your ears.","Squeeze both fists tight for 5 seconds, then release for 10 and notice the warmth. Repeat 3 times. This is called progressive muscle relaxation.","Take one slow breath before you start anything else. A deliberate pause resets the rush."],
+life:["When you feel rushed, like running late or in the last five minutes of a test, take one slow breath first. It costs two seconds and sharpens your choices.","After a burst of fast work, stand up and stretch for a minute before the next task."]},
+memory:{why:"Memory Meltdown keeps adding things to hold in your head. Working memory is small, and when it’s full you feel strain, so mental effort alone can lift your pulse.",
+now:["Look away from the screen and name 5 things you can see, one at a time. This grounding trick clears mental clutter.","Take 5 slow breaths and count each out-breath.","Next time, picture the pattern in chunks (two lights, then two more) instead of one long chain."],
+life:["Chunk what you study. Phone numbers, dates and formulas are easier to hold in groups of three or four.","Write the list down. Getting it out of your head frees up space and eases the strain."]},
+math:{why:"Math Under Fire adds a shrinking timer to mental arithmetic. Worrying about getting it wrong uses up brain space and sets off the body’s alarm, even when the sums are easy.",
+now:["Breathe in for 4 and out for 6, five times, with your shoulders loose.","Say quietly: ‘One question at a time. A mistake is just information.’ Talking to yourself kindly lowers the pressure.","Press your feet into the floor and notice the chair holding you up. It anchors you in the present."],
+life:["In a test, start with a question you’re sure of to settle your nerves, then go back to the hard ones.","If you blank, stop for one breath and restart from the first step instead of racing."]},
+multi:{why:"Multitask Madness splits your attention across a rule, a shape and a colour. Switching between tasks costs mental energy, and the effort of juggling can speed up your heart.",
+now:["Pick one thing and give it your full attention for 30 seconds: your breathing, a sound, or your feet on the floor.","Try box breathing: in for 4, hold for 4, out for 4, hold for 4. Do 4 rounds.","Name the single next step out loud, like ‘first, open the book’."],
+life:["Close extra tabs and put your phone out of reach while studying. Doing one thing at a time is faster and calmer.","Write a short list and do only the top item. The rest can wait."]}};
+const KID={why:"Your brain worked really hard and your heart sped up to help it. That’s a normal, healthy thing.",
+now:["Smell the flower, blow the candle: breathe in slowly through your nose like smelling a flower, then blow out gently like blowing out a candle. Do it 5 times.","Be a robot, then a rag doll: squeeze your whole body tight for 5 seconds, then flop loose.","Give yourself a hug, say ‘I did my best’, and have a few sips of water."],
+life:["Use smell-the-flower breaths when you feel nervous at school or before bed.","Tell a grown-up you trust when something feels worrying. Sharing it makes it smaller."]};
+const HAB=["Move for about 20 minutes most days, like a walk, cycling or sport. Exercise is one of the best natural stress-reducers.","Protect your sleep. Teenagers need around 8 to 10 hours, and screens are best kept out of the last half hour before bed.","Go easy on energy drinks, caffeine and sugar, which can speed up your heart.","When pressure keeps building, talk to someone you trust, like a friend, parent or school counsellor, instead of carrying it alone."];
+const HABK=["Run, jump and play outside every day.","Get a full night’s sleep so your brain can rest.","Drink water and eat regular meals."];
+function tipCard(band,d,pa){const T=TIPS[V.game],kid=V.L===0,li=a=>`<ol class="tl">${a.map(x=>`<li>${x}</li>`).join("")}</ol>`,hab=kid?HABK:HAB;
+if(band!=="up")return `<div class="glass tips"><h3>Keep it going</h3>${li(kid?KID.life:T.life)}<p><b>Daily habits that keep stress lower</b></p>${li(hab)}</div>`;
+const size=d>=20?"Your pulse rose by "+d+" bpm, a big jump, so the game really got your body’s attention.":d>=10?"Your pulse rose by "+d+" bpm, a clear rise.":"Your pulse rose by "+d+" bpm, a small rise, so you stayed fairly calm.";
+const nerve=V.status==="high"||V.status==="far"?" You also started with a higher pulse than typical, so some of this may simply be nerves.":"",slip=pa[0]!==null&&pa[2]!==null&&pa[0]-pa[2]>=15?" Your accuracy slipped at peak pressure too, so practise the first step below before your next big task.":"";
+return `<div class="glass tips"><h3>Your reset plan after ${GAMES[V.game].name}</h3><p><b>Why your pulse rose.</b> ${kid?KID.why:T.why} ${size}${nerve}${slip}</p>
+<p><b>Do this now (about 2 minutes)</b></p>${li(kid?KID.now:T.now)}<p><b>Use it in real life</b></p>${li(kid?KID.life:T.life)}<p><b>Daily habits that keep stress lower</b></p>${li(hab)}</div>`}
+const REC={
+colour:[["Sit tall and relax your jaw",5],["Breathe in",4,1],["Breathe out",4],["Breathe in",4,1],["Breathe out",4],["Close your eyes if you like. Just breathe",6]],
+reflex:[["Let your shoulders drop",5],["Squeeze your fists",4],["Let go",4],["Roll your shoulders back",5],["Squeeze again",4],["Let go and shake your hands out",5]],
+memory:[["Look away from the screen",5],["Pick one thing you can see",5],["Notice its colour and shape",5],["Breathe in",4,1],["Breathe out",4],["Ready for a fresh start",5]],
+math:[["Breathe in slowly",4,1],["Breathe out",4],["Tell yourself: one step at a time",6],["Breathe in",4,1],["Breathe out",4],["Mistakes are normal. You’re doing fine",5]],
+multi:[["Choose just one thing to focus on",5],["Notice only your breathing",5],["Breathe in",4,1],["Breathe out",4],["One thing at a time is enough",5],["Breathe in, then out",6]]};
+async function recover(){show("recover");$("recTip").textContent=V.L===0?KID.why:TIPS[V.game].why;$("recDone").style.display="none";const b=$("breath");recOn=true;
+for(const [t,sec,inh] of REC[V.game]){if(!recOn)return;b.textContent=t;b.style.transitionDuration=sec+"s";b.classList.toggle("in",!!inh);await w(sec*1000)}
+b.classList.remove("in");b.textContent="Well done";$("recDone").style.display=""}
+$("recDone").onclick=()=>{recOn=false;show("report")};
+
+/* operator */
+function ops(){S=S.filter(x=>Date.now()-x.t<EXP);const avg=S.length?(S.reduce((a,s)=>a+s.d,0)/S.length).toFixed(1):"–",acc=S.length?Math.round(S.reduce((a,s)=>a+s.acc,0)/S.length)+"%":"–";
+$("ops").innerHTML=`<h2>Operator panel</h2>
+<div class="stats"><div class="glass stat"><small>Visitors this session</small><b>${served}</b></div><div class="glass stat"><small>Records held</small><b>${S.length}</b></div><div class="glass stat"><small>Average pulse change</small><b>${avg}</b></div><div class="glass stat"><small>Average accuracy</small><b>${acc}</b></div></div>
+${S.length?`<div class="glass" style="overflow-x:auto"><table><tr><th>ID</th><th>Age</th><th>Game</th><th>Before</th><th>After</th><th>Change</th><th>Score</th><th></th></tr>
+${S.map(s=>`<tr><td>${s.id}</td><td>${s.group}</td><td>${s.game}</td><td>${s.p1}</td><td>${s.p2}</td><td>${s.d>0?"+":""}${s.d}</td><td>${s.score}</td><td><button class="btn red small" style="margin:0" data-del="${s.id}">Delete</button></td></tr>`).join("")}</table></div>`:'<p class="lead">No records held.</p>'}
+<p><button class="btn red" id="wipe" ${S.length?"":"disabled"}>Delete all records</button><button class="btn ghost" id="csv">Download CSV</button><button class="btn ghost" id="back">Close panel</button></p>
+<p class="note">Records live only in this browser tab, vanish on refresh and auto-expire after 45 minutes. Names and contact details are never collected, and exact ages aren’t stored, only the age group. This panel’s PIN is a prototype lock, not real security.</p>`}
+$("opsbtn").onclick=()=>{if(prompt("Operator PIN")===PIN){ops();show("ops")}};
+$("ops").onclick=e=>{const d=e.target.dataset.del;
+if(d&&confirm("Permanently delete "+d+"? This can’t be undone.")){S=S.filter(s=>s.id!==d);ops()}
+if(e.target.id==="wipe"&&confirm("Delete ALL "+S.length+" records? This can’t be undone.")){S=[];ops()}
+if(e.target.id==="csv"){const r=[["id","age_group","game","before","after","change","score","accuracy"],...S.map(x=>[x.id,x.group,x.game,x.p1,x.p2,x.d,x.score,x.acc])],a=document.createElement("a");a.href=URL.createObjectURL(new Blob([r.map(x=>x.join(",")).join("\n")],{type:"text/csv"}));a.download="stressless.csv";a.click()}
+if(e.target.id==="back")reset()};
+
+["p1","age"].forEach(i=>$(i).onkeydown=e=>{if(e.key==="Enter")$("toPick").click()});$("p2").onkeydown=e=>{if(e.key==="Enter")$("toReport").click()};
+/* abandoned visitors are erased after 3 idle minutes (not while playing) */
+["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>idle=Date.now()));
+setInterval(()=>{if(V&&!$("play").classList.contains("on")&&Date.now()-idle>18e4){S=S.filter(x=>x.id!==V.id);reset()}},5000);
+</script>
+</body>
+</html>
