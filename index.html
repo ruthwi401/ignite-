@@ -29,7 +29,8 @@ h3{margin:0 0 10px;font-size:16px;color:var(--mut);font-weight:600}
 .glass{background:var(--gl);border:1px solid var(--bd);backdrop-filter:blur(12px);border-radius:22px;padding:22px}
 label{display:block;font-weight:600;margin:18px 0}
 input[type=number]{display:block;width:100%;max-width:240px;margin-top:8px;padding:14px 16px;font:700 34px inherit;font-family:inherit;color:var(--tx);background:var(--gl);border:2px solid var(--bd);border-radius:16px}
-input[type=number]:focus,select:focus{outline:none;border-color:var(--mint)}
+input[type=number]:focus,input[type=text]:focus,select:focus{outline:none;border-color:var(--mint)}
+input[type=text]{display:block;width:100%;max-width:360px;margin-top:8px;padding:13px 15px;font:600 18px inherit;font-family:inherit;color:var(--tx);background:var(--gl);border:2px solid var(--bd);border-radius:14px}
 select{display:block;width:100%;max-width:360px;margin-top:8px;padding:14px 16px;font:600 18px inherit;font-family:inherit;color:var(--tx);background:#111a2b;border:2px solid var(--bd);border-radius:14px}select option{background:#111a2b;color:var(--tx)}
 .chk{display:flex;gap:14px;align-items:flex-start;font-weight:400;max-width:58ch;cursor:pointer}
 .chk input{width:24px;height:24px;margin-top:2px;accent-color:var(--hr)}
@@ -128,15 +129,15 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;
 <div class="privacy-card">
   <strong>🔒 Your privacy comes first</strong>
   <ul>
-    <li>No name, phone number, email address, home address, date of birth or school roll number is requested.</li>
-    <li>A random STRESSLESS participant code is created for this visit. It is not your school ID.</li>
-    <li>Your actual age is used during this visit to choose a broad pulse-reference band and game difficulty. Your exact age is not saved; saved records keep only a broad age band, your game result and the pulse readings you enter.</li>
-    <li>The public leaderboard shows only your random code, score and accuracy. Pulse readings and age band are never shown there.</li>
+    <li>If you choose to save your score, we ask for a first name or nickname only. Do not enter a surname, full legal name, phone number, email address, home address, date of birth or school roll number.</li>
+    <li>Your first name or nickname will appear beside your score on the STRESSLESS leaderboard on this device. Choose a nickname instead if you do not want your first name displayed.</li>
+    <li>Your actual age is used during this visit to choose a broad pulse-reference guide and game difficulty. Your exact age is not saved; saved records keep only a broad age band, your display name, game result and the pulse readings you enter.</li>
+    <li>Pulse readings and age band are never shown on the leaderboard. They are visible in the participant’s result and in the operator dashboard on this device. The dashboard is not password-protected in this prototype.</li>
     <li>This first version has no cloud database. Records stay in this browser until deleted or browser data is cleared, and someone using this same device/browser may be able to view them.</li>
     <li>You can still play without saving. That choice creates no saved record and no leaderboard entry.</li>
   </ul>
 </div>
-<label class="chk"><input type="checkbox" id="consent"><span>I agree to save the game result and the pulse readings I enter in this browser on this device. I understand the records are not cloud-synced and can be erased.</span></label>
+<label class="chk"><input type="checkbox" id="consent"><span>I agree to save my first name or nickname, game result and the pulse readings I enter in this browser on this device. I understand my display name appears on the on-screen leaderboard, the records are not cloud-synced yet, and they can be erased.</span></label>
 <p class="note">Taking part is your choice. This activity is for learning and reflection, not a medical test or a diagnosis.</p>
 <p><span class="storage-status" id="storageBadge">Checking local storage…</span></p>
 <button class="btn" id="go" disabled>Begin with local saving</button>
@@ -146,9 +147,13 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;
 <section id="pulse1" class="screen">
 <h2>Start with a resting pulse</h2>
 <p class="lead">Sit comfortably and quietly for about a minute before measuring. You can stop or leave at any point.</p>
-<p>Your random participant code: <span class="code-chip" id="participantCode">SL-••••••</span></p>
 <div class="glass" style="max-width:520px">
-<label style="margin-top:0">Pulse in beats per minute<input id="p1" type="number" inputmode="numeric" min="30" max="220"></label>
+<div id="nameField">
+<label style="margin-top:0">First name or nickname <span class="note">(shown on the leaderboard)</span>
+<input id="displayName" type="text" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="e.g. Aanya or SkyRunner"></label>
+<p class="note">Use a first name or nickname only. Please do not enter a surname or any contact details. If you prefer not to share a display name, go back and choose “Play without saving”.</p>
+</div>
+<label style="margin-top:0" id="pulse1Label">Pulse in beats per minute<input id="p1" type="number" inputmode="numeric" min="30" max="220"></label>
 <label>Age in years<input id="age" type="number" inputmode="numeric" min="5" max="99" step="1" placeholder="Enter your age"></label>
 <p class="note">Your exact age is used only during this visit. If you choose to save, the record stores only a broad age band, not your exact age or date of birth.</p>
 <p class="err" id="e1"></p>
@@ -205,15 +210,17 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;
 <script>
 const $=i=>document.getElementById(i),w=ms=>new Promise(r=>setTimeout(r,ms)),now=()=>performance.now();
 const DUR=60,GRP=["5–8","9–13","14+"],PH=["Warm-up","Challenge","Peak pressure","Final push"];
-const STORE_KEY="stressless.local.records.v2";
+const STORE_KEY="stressless.local.records.v3";
 function localStorageAvailable(){try{const k="__stressless_storage_test__";localStorage.setItem(k,"1");localStorage.removeItem(k);return true}catch(e){return false}}
 let STORE_OK=localStorageAvailable(),LB_KEY="colour",V=null,G,tick,clean,T0=0,recOn=false,ac,mute=false;
-function loadRecords(){try{const raw=localStorage.getItem(STORE_KEY);const a=raw?JSON.parse(raw):[];return Array.isArray(a)?a.filter(x=>x&&typeof x.id==="string"&&typeof x.gameKey==="string"&&Number.isFinite(Number(x.score))):[]}catch(e){STORE_OK=false;return []}}
+function loadRecords(){try{const raw=localStorage.getItem(STORE_KEY);const a=raw?JSON.parse(raw):[];return Array.isArray(a)?a.filter(x=>x&&typeof x.id==="string"&&typeof x.gameKey==="string"&&Number.isFinite(Number(x.score))).map(x=>({...x,displayName:String(x.displayName||"Previous player")})):[]}catch(e){STORE_OK=false;return []}}
 let S=loadRecords();
 function persistRecords(){try{localStorage.setItem(STORE_KEY,JSON.stringify(S));STORE_OK=true;return true}catch(e){STORE_OK=false;return false}}
 function storageLabel(){return STORE_OK?"Saved on this device":"Browser storage unavailable — this result may not survive refresh"}
 function updateStorageBadge(){const el=$("storageBadge");if(el){el.textContent=storageLabel();el.classList.toggle("warn",!STORE_OK)}const lb=$("lbStorage");if(lb)lb.textContent=storageLabel()+". Firebase cloud sync will be added in the next phase."}
-function randomParticipantId(){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let code="";for(let attempt=0;attempt<20;attempt++){const bytes=new Uint8Array(6);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(bytes);else for(let i=0;i<6;i++)bytes[i]=Math.random()*256|0;code=Array.from(bytes,b=>chars[b%chars.length]).join("");if(!S.some(r=>r.id==="SL-"+code))break}return "SL-"+code}
+function randomEntryKey(){try{if(crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}return "entry-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2)}
+function normalizeDisplayName(v){return String(v||"").trim().replace(/\s+/g," ").toLocaleLowerCase()}
+function validDisplayName(v){return /^[\p{L}\p{M}][\p{L}\p{M} .'-]{0,23}$/u.test(v)}
 function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 const press=()=>Math.min(1,(Date.now()-T0)/(DUR*1e3)),phase=t=>t<10?0:t<30?1:t<50?2:3;
 const STEP={welcome:0,pulse1:1,pcheck:1,pick:2,play:2,pulse2:3,report:4,recover:4};
@@ -232,12 +239,12 @@ const P=Array.from({length:110},()=>({x:Math.random()*c.width,y:-20-Math.random(
 (function d(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.s+=.05)*1.5;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.r,p.r*.6)});if(++f<240)requestAnimationFrame(d);else x.clearRect(0,0,c.width,c.height)})()}
 function averageReaction(r){return Number.isFinite(Number(r.rtMs))&&Number(r.rtMs)>0?Number(r.rtMs):Infinity}
 function compareRecords(a,b){return Number(b.score)-Number(a.score)||Number(b.acc)-Number(a.acc)||averageReaction(a)-averageReaction(b)||Number(a.t)-Number(b.t)}
-function gameLeaders(key){const best=new Map();S.filter(r=>r.gameKey===key&&Number(r.attempts)>0).forEach(r=>{const old=best.get(r.id);if(!old||compareRecords(r,old)<0)best.set(r.id,r)});return [...best.values()].sort(compareRecords).slice(0,3)}
+function gameLeaders(key){const best=new Map();S.filter(r=>r.gameKey===key&&Number(r.attempts)>0).forEach(r=>{const participant=normalizeDisplayName(r.displayName);const old=best.get(participant);if(!old||compareRecords(r,old)<0)best.set(participant,r)});return [...best.values()].sort(compareRecords).slice(0,3)}
 function medalFor(place){return place===1?{icon:"🥇",name:"Gold Champion",cls:"first"}:place===2?{icon:"🥈",name:"Silver Runner-up",cls:"second"}:{icon:"🥉",name:"Bronze Finisher",cls:"third"}}
-function makePodium(key){const names=[1,2,3],leaders=gameLeaders(key);return `<div class="podium">${names.map(place=>{const r=leaders[place-1],m=medalFor(place);return `<div class="podium-card ${m.cls}"><div class="podium-medal">${m.icon}</div><div class="podium-place">${place}${place===1?"st":place===2?"nd":"rd"} place</div>${r?`<strong class="podium-id">${escapeHTML(r.id)}</strong><div class="podium-score">${Number(r.score).toLocaleString()} pts</div><div class="podium-meta">${Number(r.acc)||0}% accuracy</div>`:`<div class="empty-place">Waiting for a score</div>`}</div>`}).join("")}</div>`}
-function renderLeaderboards(){const keys=Object.keys(GAMES);$("lbTabs").innerHTML=keys.map(k=>`<button class="lb-tab ${k===LB_KEY?"active":""}" data-lb="${k}">${GAMES[k].ic} ${GAMES[k].name}</button>`).join("");const leaders=gameLeaders(LB_KEY);$("lbContent").innerHTML=`<div class="glass"><h3>${GAMES[LB_KEY].name} · Top 3</h3>${makePodium(LB_KEY)}<p class="lb-note">Only the best score per random participant code is counted for this game. Tie-breaks: accuracy, then faster average reaction. Pulse data and age group are private and excluded.</p>${leaders.length?`<div class="lb-table-wrap"><table><thead><tr><th>Place</th><th>Participant code</th><th>Score</th><th>Accuracy</th></tr></thead><tbody>${leaders.map((r,i)=>`<tr><td>${["🥇","🥈","🥉"][i]}</td><td>${escapeHTML(r.id)}</td><td>${Number(r.score).toLocaleString()} pts</td><td>${Number(r.acc)||0}%</td></tr>`).join("")}</tbody></table></div>`:`<p class="note">No completed attempts yet. Be the first to claim a podium place.</p>`}</div>`;updateStorageBadge()}
+function makePodium(key){const names=[1,2,3],leaders=gameLeaders(key);return `<div class="podium">${names.map(place=>{const r=leaders[place-1],m=medalFor(place);return `<div class="podium-card ${m.cls}"><div class="podium-medal">${m.icon}</div><div class="podium-place">${place}${place===1?"st":place===2?"nd":"rd"} place</div>${r?`<strong class="podium-id">${escapeHTML(r.displayName)}</strong><div class="podium-score">${Number(r.score).toLocaleString()} pts</div><div class="podium-meta">${Number(r.acc)||0}% accuracy</div>`:`<div class="empty-place">Waiting for a score</div>`}</div>`}).join("")}</div>`}
+function renderLeaderboards(){const keys=Object.keys(GAMES);$("lbTabs").innerHTML=keys.map(k=>`<button class="lb-tab ${k===LB_KEY?"active":""}" data-lb="${k}">${GAMES[k].ic} ${GAMES[k].name}</button>`).join("");const leaders=gameLeaders(LB_KEY);$("lbContent").innerHTML=`<div class="glass"><h3>${GAMES[LB_KEY].name} · Top 3</h3>${makePodium(LB_KEY)}<p class="lb-note">Only the best score per display name is counted for this game. If two people share a first name, choose different nicknames so the leaderboard can distinguish them. Tie-breaks: accuracy, then faster average reaction. Pulse data and age group are private and excluded.</p>${leaders.length?`<div class="lb-table-wrap"><table><thead><tr><th>Place</th><th>Display name</th><th>Score</th><th>Accuracy</th></tr></thead><tbody>${leaders.map((r,i)=>`<tr><td>${["🥇","🥈","🥉"][i]}</td><td>${escapeHTML(r.displayName)}</td><td>${Number(r.score).toLocaleString()} pts</td><td>${Number(r.acc)||0}%</td></tr>`).join("")}</tbody></table></div>`:`<p class="note">No completed attempts yet. Be the first to claim a podium place.</p>`}</div>`;updateStorageBadge()}
 function openLeaderboards(key){LB_KEY=key||LB_KEY;renderLeaderboards();show("leaderboards")}
-function celebrate(rank,saved=true,saveChoice=true){const reward=rank>=0?medalFor(rank+1):null;const icon=reward?reward.icon:"✨";const title=reward?reward.name:"Challenge complete!";const sub=reward?`You are currently in ${rank+1}${rank===0?"st":rank===1?"nd":"rd"} place for this game. Keep your participant code safe.`:!saveChoice?"You chose not to save this attempt. It will not appear on the leaderboard.":saved?"Your score is saved on this device. Aim for one of the three podium places.":"Your result could not be saved by this browser. You can still view your personal result.";const o=document.createElement("div");o.className="celebrate";o.innerHTML=`<div class="celebrate-card"><div class="celebrate-icon">${icon}</div><h2>${title}</h2><p>${sub}</p><button class="btn" id="celebrateClose">See my results</button></div>`;document.body.append(o);$("celebrateClose").onclick=()=>o.remove();confetti();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*125));setTimeout(()=>{if(o.isConnected)o.remove()},4200)}
+function celebrate(rank,saved=true,saveChoice=true){const reward=rank>=0?medalFor(rank+1):null;const icon=reward?reward.icon:"✨";const title=reward?reward.name:"Challenge complete!";const sub=reward?`You are currently in ${rank+1}${rank===0?"st":rank===1?"nd":"rd"} place for this game. Your display name is shown on this game’s leaderboard.`:!saveChoice?"You chose not to save this attempt. It will not appear on the leaderboard.":saved?"Your score is saved on this device. Aim for one of the three podium places.":"Your result could not be saved by this browser. You can still view your personal result.";const o=document.createElement("div");o.className="celebrate";o.innerHTML=`<div class="celebrate-card"><div class="celebrate-icon">${icon}</div><h2>${title}</h2><p>${sub}</p><button class="btn" id="celebrateClose">See my results</button></div>`;document.body.append(o);$("celebrateClose").onclick=()=>o.remove();confetti();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*125));setTimeout(()=>{if(o.isConnected)o.remove()},4200)}
 
 const GAMES={
 colour:{name:"Colour Chaos",ic:"🎨",sk:"Focus under conflict",blurb:"Say the colour, ignore the word.",
@@ -304,9 +311,11 @@ $("fs").onclick=()=>document.fullscreenElement?document.exitFullscreen():documen
 $("consent").onchange=e=>syncConsentButton();
 function syncConsentButton(){$("go").disabled=!$("consent").checked||!STORE_OK;$("go").textContent=STORE_OK?"Begin with local saving":"Local saving unavailable"}
 function beginParticipation(save){
-  V={id:randomParticipantId(),save:!!save};
-  $("participantCode").textContent=V.id;
-  show("pulse1");$("p1").focus();
+  V={entryId:randomEntryKey(),save:!!save,displayName:""};
+  $("nameField").style.display=save?"block":"none";
+  $("displayName").value="";
+  show("pulse1");
+  if(save)$("displayName").focus();else $("p1").focus();
 }
 $("go").onclick=()=>beginParticipation(true);
 $("noSave").onclick=()=>beginParticipation(false);
@@ -318,6 +327,7 @@ $("toPick").onclick=()=>{
 if(!okn($("p1").value,30,220)){$("e1").textContent="Enter a pulse between 30 and 220 beats per minute.";return}
 const age=$("age").value;
 if(!okn(age,5,99)){$("e1").textContent="Enter an age between 5 and 99 years.";return}
+if(V.save){const name=$("displayName").value.trim().replace(/\s+/g," ");if(!name){$("e1").textContent="Enter a first name or nickname to appear on the leaderboard, or choose Play without saving.";$("displayName").focus();return}if(!validDisplayName(name)){ $("e1").textContent="Use letters, spaces, apostrophes, dots or hyphens only, up to 24 characters. Please use a first name or nickname, not a full name.";$("displayName").focus();return}V.displayName=name}else{V.displayName=""}
 $("e1").textContent="";V.age=Number(age);V.L=V.age<=8?0:V.age<=13?1:2;V.group=GRP[V.L];V.p1=+$("p1").value;pulseCheck();return}
 function toGames(){
 V.pool=Object.keys(GAMES).filter(k=>V.L>0||k!=="multi");
@@ -345,12 +355,12 @@ $("cards").onclick=e=>{const c=e.target.closest(".card");if(c)openGame(c.dataset
 $("rand").onclick=()=>openGame(V.pool[Math.random()*V.pool.length|0]);
 function openGame(k){V.game=k;const g=GAMES[k];show("play");$("gname").textContent=g.name;$("clock").textContent=DUR;$("bar").style.width="0";$("score").textContent="0";$("streak").textContent="";$("ph").textContent="Get ready";
 $("stage").innerHTML=`<div style="font-size:60px">${g.ic}</div><h2>${g.name}</h2><p class="lead" style="margin:0 auto 22px">${g.how}</p><button class="btn" id="start">Start (${DUR} seconds)</button>`;
-$("start").onclick=async()=>{const id=V.id,st=$("stage");for(const n of [3,2,1]){st.innerHTML='<div class="cd">'+n+'</div>';beep(440,.12);await w(800);if(!V||V.id!==id)return}run()}}
+$("start").onclick=async()=>{const id=V.entryId,st=$("stage");for(const n of [3,2,1]){st.innerHTML='<div class="cd">'+n+'</div>';beep(440,.12);await w(800);if(!V||V.entryId!==id)return}run()}}
 function run(){T0=Date.now();G={ok:0,bad:0,st:0,pts:0,rts:[],ph:[[0,0],[0,0],[0,0],[0,0]]};$("stage").innerHTML="";clean=GAMES[V.game].init($("stage"),V.L)||null;
 tick=setInterval(()=>{const t=(Date.now()-T0)/1e3,left=Math.max(0,DUR-t),p=press();$("clock").textContent=Math.ceil(left);$("bar").style.width=p*100+"%";$("ph").textContent=PH[phase(t)];vig(p,(1.2-.7*p).toFixed(2));
 if(left<=0){halt();show("pulse2");$("p2").focus()}},100)}
 function halt(){clearInterval(tick);if(clean)clean();clean=null;vig(0,1.2)}
-function clearParticipantInputs(){["p1","age","p2"].forEach(i=>$(i).value="");$("e1").textContent="";$("e2").textContent="";$("participantCode").textContent="SL-••••••"}
+function clearParticipantInputs(){["p1","age","p2","displayName"].forEach(i=>$(i).value="");$("e1").textContent="";$("e2").textContent="";$("nameField").style.display="block"}
 function reset(){recOn=false;V=null;clearParticipantInputs();$("consent").checked=false;$("go").disabled=true;$("report").innerHTML="";show("welcome");updateStorageBadge()}
 $("stop").onclick=()=>{halt();reset()};
 
@@ -358,9 +368,9 @@ $("toReport").onclick=()=>{
 if(!okn($("p2").value,30,220)){$("e2").textContent="Enter a pulse between 30 and 220 beats per minute.";return}
 $("e2").textContent="";V.p2=+$("p2").value;
 const d=V.p2-V.p1,pct=d/V.p1*100,tot=G.ok+G.bad,A=tot?Math.round(G.ok/tot*100):0,rt=G.rts.length?G.rts.reduce((a,b)=>a+b,0)/G.rts.length:null;
-const record={id:V.id,t:Date.now(),group:V.group,gameKey:V.game,game:GAMES[V.game].name,p1:V.p1,p2:V.p2,d,pct:+pct.toFixed(1),score:G.pts,acc:A,rtMs:rt?Math.round(rt):null,correct:G.ok,attempts:tot};
+const record={id:V.entryId,displayName:V.displayName,t:Date.now(),group:V.group,gameKey:V.game,game:GAMES[V.game].name,p1:V.p1,p2:V.p2,d,pct:+pct.toFixed(1),score:G.pts,acc:A,rtMs:rt?Math.round(rt):null,correct:G.ok,attempts:tot};
 let saved=false,rank=-1;
-if(V.save){S.push(record);saved=persistRecords();if(saved){const leaders=gameLeaders(V.game);rank=leaders.findIndex(x=>x.id===V.id)}else{S.pop()}}
+if(V.save){S.push(record);saved=persistRecords();if(saved){const leaders=gameLeaders(V.game);rank=leaders.findIndex(x=>normalizeDisplayName(x.displayName)===normalizeDisplayName(V.displayName))}else{S.pop()}}
 const band=d<=-3?"down":d>=3?"up":"same",sg=d>0?"+":"",col={down:"var(--mint)",same:"var(--amb)",up:"var(--hr)"}[band];
 const pa=G.ph.map(([a,b])=>a+b?Math.round(a/(a+b)*100):null),mx=Math.max(V.p1,V.p2);
 let ins="";if(pa[0]!==null&&pa[2]!==null){const x=pa[0]-pa[2];ins=x>=15?`Your accuracy was about ${x} percentage points lower in the peak stage than the warm-up stage.`:x<=-5?"Your accuracy was higher in the peak stage than the warm-up stage.":"Your accuracy was broadly steady across the stages."}
@@ -369,7 +379,7 @@ const bar=(h,t,s,c)=>`<div class="pb"><b>${t}</b><i style="height:${h}%;${c?"bac
 const reward=rank>=0?medalFor(rank+1):null;
 const rewardHTML=reward?`<div class="reward-panel"><div class="reward-icon">${reward.icon}</div><div><b>${reward.name} · currently #${rank+1}</b><span>Your score is in the top three for ${GAMES[V.game].name}.</span></div></div>`:V.save&&saved?`<div class="msg"><p style="margin:0">Your score has been saved. The podium has only three places — check the leaderboard to see where you stand.</p></div>`:`<div class="msg"><p style="margin:0">${V.save?"This browser could not save your result, so it was not added to the leaderboard.":"You chose not to save this attempt, so it was not added to the leaderboard."}</p></div>`;
 $("report").innerHTML=`<h2>Your results</h2>
-<p class="note">Random participant code: <span class="code-chip">${escapeHTML(V.id)}</span></p>
+<p class="note">${V.save?`Leaderboard display name: <span class="code-chip">${escapeHTML(V.displayName)}</span>`:"You chose not to provide a display name or save this attempt."}</p>
 <div class="hero2"><small>Change in pulse · private reflection</small><b style="color:${col}">${sg}${d} bpm</b><small>${V.p1} to ${V.p2} bpm · ${sg}${pct.toFixed(1)}%</small></div>
 <div class="two"><div class="glass"><h3>Pulse readings</h3><div class="bars">${bar(V.p1/mx*85,V.p1,"Before")}${bar(V.p2/mx*85,V.p2,"After","var(--hr)")}</div></div>
 <div class="glass"><h3>Accuracy across the four stages</h3><div class="bars">${PH.map((n,i)=>bar((pa[i]||0)*.85,pa[i]===null?"–":pa[i]+"%",n.split(" ")[0],"var(--amb)")).join("")}</div><p class="note" style="margin:10px 0 0">${ins}</p></div></div>
@@ -377,8 +387,8 @@ $("report").innerHTML=`<h2>Your results</h2>
 ${rewardHTML}<div class="msg ${band==="up"?"up":""}"><p style="margin:0">${msg} Pulse can change for many reasons, including movement, excitement and breathing. This comparison does not measure stress, calmness or health.</p></div>${tipCard(band,d,pa)}
 <p class="storage-status ${V.save&&saved?"":"warn"}">${!V.save?"Not saved — this result will not appear on a leaderboard":saved?"✓ "+storageLabel():"⚠ "+storageLabel()}</p>
 <button class="btn" id="rec">Try the 30-second reset</button><button class="btn ghost" id="prt">Print take-home sheet</button><button class="btn" id="next">Finish & view this game’s leaderboard</button><button class="btn red" id="erase">${saved?"Delete my saved result & finish":"Finish without a saved result"}</button>
-<p class="note">${V.save?"Your pulse readings are stored locally for this demo but are never shown on the public leaderboard. This version has no cloud backup yet. Exported CSV files include pulse readings and must be kept private.":"You chose not to save this attempt. It will not appear on the leaderboard and will disappear when you finish."}</p>`;
-$("rec").onclick=recover;$("prt").onclick=()=>print();$("next").onclick=()=>{const k=V.game;V=null;clearParticipantInputs();openLeaderboards(k)};$("erase").onclick=()=>{const k=V.game;if(saved){S=S.filter(x=>x.id!==V.id);const removed=persistRecords();if(!removed)alert("This browser could not confirm deletion from local storage. Please clear this site's browser data or ask the operator for help.")}V=null;clearParticipantInputs();openLeaderboards(k)};show("report");
+<p class="note">${V.save?"Your display name and pulse readings are stored locally for this demo. Your display name appears on the on-screen leaderboard; pulse readings are never shown there. This version has no cloud backup yet. Exported CSV files include pulse readings and must be kept private.":"You chose not to save this attempt. It will not appear on the leaderboard and will disappear when you finish."}</p>`;
+$("rec").onclick=recover;$("prt").onclick=()=>print();$("next").onclick=()=>{const k=V.game;V=null;clearParticipantInputs();openLeaderboards(k)};$("erase").onclick=()=>{const k=V.game;if(saved){S=S.filter(x=>x.id!==V.entryId);const removed=persistRecords();if(!removed)alert("This browser could not confirm deletion from local storage. Please clear this site's browser data or ask the operator for help.")}V=null;clearParticipantInputs();openLeaderboards(k)};show("report");
 setTimeout(()=>document.querySelectorAll(".pb i").forEach(i=>i.style.height=i.style.height),0);celebrate(rank,saved,V.save)};
 
 const TIPS={
@@ -421,23 +431,23 @@ $("recDone").onclick=()=>{recOn=false;show("report")};
 
 /* operator dashboard — deliberately labelled as local-only; Firebase Auth will protect the cloud version */
 function csvCell(v){const x=String(v??"");return '"'+x.replace(/"/g,'""')+'"'}
-function downloadCSV(){const headers=["participant_code","created_at","age_group","game","pulse_before_bpm","pulse_after_bpm","pulse_change_bpm","score","accuracy_percent","average_reaction_ms","correct","attempts"];
-const rows=S.map(r=>[r.id,new Date(r.t).toISOString(),r.group,r.game,r.p1,r.p2,r.d,r.score,r.acc,r.rtMs??"",r.correct,r.attempts]);
+function downloadCSV(){const headers=["display_name","created_at","age_group","game","pulse_before_bpm","pulse_after_bpm","pulse_change_bpm","score","accuracy_percent","average_reaction_ms","correct","attempts"];
+const rows=S.map(r=>[r.displayName,new Date(r.t).toISOString(),r.group,r.game,r.p1,r.p2,r.d,r.score,r.acc,r.rtMs??"",r.correct,r.attempts]);
 const csv="\ufeff"+[headers,...rows].map(row=>row.map(csvCell).join(",")).join("\r\n");const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="stressless-local-records.csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function ops(){const avg=S.length?(S.reduce((a,r)=>a+(Number(r.d)||0),0)/S.length).toFixed(1):"–",acc=S.length?Math.round(S.reduce((a,r)=>a+(Number(r.acc)||0),0)/S.length)+"%":"–";
 $("ops").innerHTML=`<h2>Local operator dashboard</h2>
 <p class="note">This dashboard reads only the records saved in this browser on this device. It is not password-protected in this prototype. Do not treat GitHub Pages/local storage as a secure database. Firebase Authentication and Firestore Rules will be added in the next phase.</p>
 <div class="stats"><div class="glass stat"><small>Saved attempts</small><b>${S.length}</b></div><div class="glass stat"><small>Games represented</small><b>${new Set(S.map(r=>r.gameKey)).size}/5</b></div><div class="glass stat"><small>Average pulse change</small><b>${avg} bpm</b></div><div class="glass stat"><small>Average accuracy</small><b>${acc}</b></div></div>
-<div class="glass"><h3>Podium snapshot</h3>${Object.keys(GAMES).map(k=>`<p><b>${GAMES[k].ic} ${GAMES[k].name}:</b> ${gameLeaders(k).map((r,i)=>`${["🥇","🥈","🥉"][i]} ${escapeHTML(r.id)} — ${r.score} pts`).join(" · ")||"No scores yet"}</p>`).join("")}</div>
-${S.length?`<div class="glass" style="overflow-x:auto;margin-top:14px"><h3>Code-linked local records</h3><table><tr><th>Code</th><th>Age band</th><th>Game</th><th>Before</th><th>After</th><th>Change</th><th>Score</th><th>Accuracy</th></tr>
-${S.slice().sort((a,b)=>b.t-a.t).map(r=>`<tr><td>${escapeHTML(r.id)}</td><td>${escapeHTML(r.group)}</td><td>${escapeHTML(r.game)}</td><td>${r.p1}</td><td>${r.p2}</td><td>${r.d>0?"+":""}${r.d}</td><td>${r.score}</td><td>${r.acc}%</td></tr>`).join("")}</table></div>`:'<p class="lead">No records have been saved yet.</p>'}
+<div class="glass"><h3>Podium snapshot</h3>${Object.keys(GAMES).map(k=>`<p><b>${GAMES[k].ic} ${GAMES[k].name}:</b> ${gameLeaders(k).map((r,i)=>`${["🥇","🥈","🥉"][i]} ${escapeHTML(r.displayName)} — ${r.score} pts`).join(" · ")||"No scores yet"}</p>`).join("")}</div>
+${S.length?`<div class="glass" style="overflow-x:auto;margin-top:14px"><h3>Local saved records</h3><table><tr><th>Display name</th><th>Age band</th><th>Game</th><th>Before</th><th>After</th><th>Change</th><th>Score</th><th>Accuracy</th></tr>
+${S.slice().sort((a,b)=>b.t-a.t).map(r=>`<tr><td>${escapeHTML(r.displayName)}</td><td>${escapeHTML(r.group)}</td><td>${escapeHTML(r.game)}</td><td>${r.p1}</td><td>${r.p2}</td><td>${r.d>0?"+":""}${r.d}</td><td>${r.score}</td><td>${r.acc}%</td></tr>`).join("")}</table></div>`:'<p class="lead">No records have been saved yet.</p>'}
 <p><button class="btn" id="csv">Download Excel-compatible CSV</button><button class="btn red" id="wipe" ${S.length?"":"disabled"}>Delete all local records</button><button class="btn ghost" id="back">Close dashboard</button></p>
-<p class="note">CSV includes the private before/after pulse fields and broad age band. Keep the file in a restricted location and do not publish it. The public leaderboard deliberately excludes pulse readings and age band.</p>`}
+<p class="note">CSV includes display names and private before/after pulse fields and broad age band. Keep the file in a restricted location and do not publish it. The on-screen leaderboard shows display names, scores and accuracy only; it excludes pulse readings and age band.</p>`}
 $("opsbtn").onclick=()=>{ops();show("ops")};
 $("ops").onclick=e=>{if(e.target.id==="wipe"&&confirm("Delete ALL "+S.length+" locally saved records? This cannot be undone.")){try{localStorage.removeItem(STORE_KEY);S=[];STORE_OK=true;ops();updateStorageBadge()}catch(err){STORE_OK=false;alert("The browser did not allow record deletion. Clear this site's browser data manually.");ops();updateStorageBadge()}}
 if(e.target.id==="csv"){if(confirm("The Excel file includes pulse readings. Keep it private and do not share it publicly. Download now?"))downloadCSV()}if(e.target.id==="back")reset()};
 
-["p1","age"].forEach(i=>$(i).onkeydown=e=>{if(e.key==="Enter")$("toPick").click()});$("p2").onkeydown=e=>{if(e.key==="Enter")$("toReport").click()};
+["p1","age","displayName"].forEach(i=>$(i).onkeydown=e=>{if(e.key==="Enter")$("toPick").click()});$("p2").onkeydown=e=>{if(e.key==="Enter")$("toReport").click()};
 window.addEventListener("storage",e=>{if(e.key!==STORE_KEY)return;S=loadRecords();updateStorageBadge();if($("leaderboards").classList.contains("on"))renderLeaderboards()});
 updateStorageBadge();syncConsentButton();
 </script>
