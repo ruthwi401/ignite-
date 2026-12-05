@@ -130,7 +130,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;
   <ul>
     <li>No name, phone number, email address, home address, date of birth or school roll number is requested.</li>
     <li>A random STRESSLESS participant code is created for this visit. It is not your school ID.</li>
-    <li>If you agree to local saving, only a broad age band, your game result and the pulse readings you enter are stored in this browser on this device.</li>
+    <li>Your actual age is used during this visit to choose a broad pulse-reference band and game difficulty. Your exact age is not saved; saved records keep only a broad age band, your game result and the pulse readings you enter.</li>
     <li>The public leaderboard shows only your random code, score and accuracy. Pulse readings and age band are never shown there.</li>
     <li>This first version has no cloud database. Records stay in this browser until deleted or browser data is cleared, and someone using this same device/browser may be able to view them.</li>
     <li>You can still play without saving. That choice creates no saved record and no leaderboard entry.</li>
@@ -149,14 +149,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;
 <p>Your random participant code: <span class="code-chip" id="participantCode">SL-••••••</span></p>
 <div class="glass" style="max-width:520px">
 <label style="margin-top:0">Pulse in beats per minute<input id="p1" type="number" inputmode="numeric" min="30" max="220"></label>
-<label>Age band (used only to choose game difficulty)
-<select id="ageBand">
-<option value="">Choose an age band</option>
-<option value="0">5–8 years</option>
-<option value="1">9–13 years</option>
-<option value="2">14 years and above</option>
-</select></label>
-<p class="note">We do not ask for your exact age or date of birth.</p>
+<label>Age in years<input id="age" type="number" inputmode="numeric" min="5" max="99" step="1" placeholder="Enter your age"></label>
+<p class="note">Your exact age is used only during this visit. If you choose to save, the record stores only a broad age band, not your exact age or date of birth.</p>
 <p class="err" id="e1"></p>
 <button class="btn" id="toPick" style="margin:0">Choose a challenge</button></div>
 </section>
@@ -322,18 +316,30 @@ $("lbTabs").onclick=e=>{const b=e.target.closest("[data-lb]");if(b)openLeaderboa
 const okn=(v,lo,hi)=>v!==""&&Number.isInteger(+v)&&+v>=lo&&+v<=hi;
 $("toPick").onclick=()=>{
 if(!okn($("p1").value,30,220)){$("e1").textContent="Enter a pulse between 30 and 220 beats per minute.";return}
-const band=$("ageBand").value;
-if(band!=="0"&&band!=="1"&&band!=="2"){$("e1").textContent="Choose an age band to set a suitable game difficulty.";return}
-$("e1").textContent="";V.L=Number(band);V.group=GRP[V.L];V.p1=+$("p1").value;pulseCheck();return}
+const age=$("age").value;
+if(!okn(age,5,99)){$("e1").textContent="Enter an age between 5 and 99 years.";return}
+$("e1").textContent="";V.age=Number(age);V.L=V.age<=8?0:V.age<=13?1:2;V.group=GRP[V.L];V.p1=+$("p1").value;pulseCheck();return}
 function toGames(){
 V.pool=Object.keys(GAMES).filter(k=>V.L>0||k!=="multi");
 $("cards").innerHTML=V.pool.map(k=>`<button class="card" data-g="${k}"><span class="ic">${GAMES[k].ic}</span><b>${GAMES[k].name}</b><span>${GAMES[k].blurb}</span><em>${GAMES[k].sk}</em></button>`).join("");
 show("pick")};
-function pulseCheck(){const p=V.p1;
-$("pc").innerHTML=`<span class="chip ok">Starting reading recorded</span><div class="pcn">${p}<small style="font-size:22px;letter-spacing:0"> bpm</small></div>
-<p>This is simply your starting measurement. Pulse naturally varies with rest, movement, excitement, hydration and many other factors. STRESSLESS does not label it as good or bad.</p>
+function pulseCheck(){
+const p=V.p1,[lo,hi]=V.age<=12?[70,118]:[60,100];
+const far=p>hi+20||p<lo-15,st=far?"far":p>hi?"high":p<lo?"low":"ok";
+const labels={ok:"Typical for your age",high:"A little higher than this broad guide",low:"A little lower than this broad guide",far:"Please re-check before playing"};
+const descriptions={
+ ok:`Your resting pulse falls within the broad reference guide shown for your age (${lo}–${hi} bpm). This is only a general guide, not a health check.`,
+ high:`Your reading is above this broad reference guide (${lo}–${hi} bpm). Excitement, movement, nerves and many other factors can affect pulse. It does not by itself mean something is wrong.`,
+ low:`Your reading is below this broad reference guide (${lo}–${hi} bpm). Some people, including active people, naturally have a lower resting pulse. This is not a diagnosis.`,
+ far:`This reading is notably outside the broad reference guide (${lo}–${hi} bpm). Sit quietly for a few minutes and measure again. If it remains outside the guide, or you feel unwell, dizzy or breathless, stop and speak with a trusted adult.`
+};
+const pos=x=>Math.max(0,Math.min(100,(x-40)/120*100));
+$("pc").innerHTML=`<span class="chip ${st}">${labels[st]}</span><div class="pcn">${p}<small style="font-size:22px;letter-spacing:0"> bpm</small></div>
+<div class="rng"><i style="left:${pos(lo)}%;width:${Math.max(0,pos(hi)-pos(lo))}%"></i><u style="left:${pos(p)}%"></u></div>
+<div class="rl"><span>40</span><span>Broad guide for your age: ${lo}–${hi} bpm</span><span>160</span></div>
+<p>${descriptions[st]}</p>
 <button class="btn" id="pcGo">Continue to the games</button><button class="btn ghost" id="pcAgain">Measure again</button>
-<p class="note">This is not a medical check. If you feel unwell, dizzy, breathless or uncomfortable, stop and tell a trusted adult rather than continuing.</p>`;
+<p class="note">These are broad educational reference ranges, not a clinical assessment. Resting pulse varies by person and situation. STRESSLESS cannot tell whether someone is healthy, stressed or calm.</p>`;
 $("pcGo").onclick=toGames;$("pcAgain").onclick=()=>{show("pulse1");$("p1").value="";$("p1").focus()};show("pcheck")}
 $("cards").onclick=e=>{const c=e.target.closest(".card");if(c)openGame(c.dataset.g)};
 $("rand").onclick=()=>openGame(V.pool[Math.random()*V.pool.length|0]);
@@ -344,7 +350,7 @@ function run(){T0=Date.now();G={ok:0,bad:0,st:0,pts:0,rts:[],ph:[[0,0],[0,0],[0,
 tick=setInterval(()=>{const t=(Date.now()-T0)/1e3,left=Math.max(0,DUR-t),p=press();$("clock").textContent=Math.ceil(left);$("bar").style.width=p*100+"%";$("ph").textContent=PH[phase(t)];vig(p,(1.2-.7*p).toFixed(2));
 if(left<=0){halt();show("pulse2");$("p2").focus()}},100)}
 function halt(){clearInterval(tick);if(clean)clean();clean=null;vig(0,1.2)}
-function clearParticipantInputs(){["p1","ageBand","p2"].forEach(i=>$(i).value="");$("e1").textContent="";$("e2").textContent="";$("participantCode").textContent="SL-••••••"}
+function clearParticipantInputs(){["p1","age","p2"].forEach(i=>$(i).value="");$("e1").textContent="";$("e2").textContent="";$("participantCode").textContent="SL-••••••"}
 function reset(){recOn=false;V=null;clearParticipantInputs();$("consent").checked=false;$("go").disabled=true;$("report").innerHTML="";show("welcome");updateStorageBadge()}
 $("stop").onclick=()=>{halt();reset()};
 
@@ -389,7 +395,7 @@ math:{why:"Math Under Fire adds a shrinking timer to mental arithmetic. Worrying
 now:["Breathe in for 4 and out for 6, five times, with your shoulders loose.","Say quietly: ‘One question at a time. A mistake is just information.’ Talking to yourself kindly lowers the pressure.","Press your feet into the floor and notice the chair holding you up. It anchors you in the present."],
 life:["In a test, start with a question you’re sure of to settle your nerves, then go back to the hard ones.","If you blank, stop for one breath and restart from the first step instead of racing."]},
 multi:{why:"Multitask Madness splits your attention across a rule, a shape and a colour. Switching between tasks costs mental energy, and the effort of juggling can speed up your heart.",
-now:["Pick one thing and give it your full attention for 30 seconds: your breathing, a sound, or your feet on the floor.","Try box breathing: in for 4, hold for 4, out for 4, hold for 4. Do 4 rounds.","Name the single next step out loud, like ‘first, open the book’. "],
+now:["Pick one thing and give it your full attention for 30 seconds: your breathing, a sound, or your feet on the floor.","Try box breathing: in for 4, hold for 4, out for 4, hold for 4. Do 4 rounds.","Name the single next step out loud, like ‘first, open the book’."],
 life:["Close extra tabs and put your phone out of reach while studying. Doing one thing at a time is faster and calmer.","Write a short list and do only the top item. The rest can wait."]}};
 const KID={why:"Your brain worked really hard and your heart sped up to help it. That’s a normal, healthy thing.",
 now:["Smell the flower, blow the candle: breathe in slowly through your nose like smelling a flower, then blow out gently like blowing out a candle. Do it 5 times.","Be a robot, then a rag doll: squeeze your whole body tight for 5 seconds, then flop loose.","Give yourself a hug, say ‘I did my best’, and have a few sips of water."],
@@ -431,7 +437,7 @@ $("opsbtn").onclick=()=>{ops();show("ops")};
 $("ops").onclick=e=>{if(e.target.id==="wipe"&&confirm("Delete ALL "+S.length+" locally saved records? This cannot be undone.")){try{localStorage.removeItem(STORE_KEY);S=[];STORE_OK=true;ops();updateStorageBadge()}catch(err){STORE_OK=false;alert("The browser did not allow record deletion. Clear this site's browser data manually.");ops();updateStorageBadge()}}
 if(e.target.id==="csv"){if(confirm("The Excel file includes pulse readings. Keep it private and do not share it publicly. Download now?"))downloadCSV()}if(e.target.id==="back")reset()};
 
-["p1","ageBand"].forEach(i=>$(i).onkeydown=e=>{if(e.key==="Enter")$("toPick").click()});$("p2").onkeydown=e=>{if(e.key==="Enter")$("toReport").click()};
+["p1","age"].forEach(i=>$(i).onkeydown=e=>{if(e.key==="Enter")$("toPick").click()});$("p2").onkeydown=e=>{if(e.key==="Enter")$("toReport").click()};
 window.addEventListener("storage",e=>{if(e.key!==STORE_KEY)return;S=loadRecords();updateStorageBadge();if($("leaderboards").classList.contains("on"))renderLeaderboards()});
 updateStorageBadge();syncConsentButton();
 </script>
