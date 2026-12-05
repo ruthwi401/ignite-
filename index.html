@@ -19,7 +19,7 @@ header{display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:
 #steps li{padding:4px 12px;border-radius:99px;border:1px solid transparent}
 #steps li.done{color:var(--mint)}#steps li.now{color:var(--tx);background:var(--gl);border-color:var(--bd)}
 header .btn{margin:0}
-main{max-width:900px;margin:0 auto;padding:32px 20px 80px}
+main{max-width:1440px;margin:0 auto;padding:32px 24px 80px}
 .screen{display:none}.screen.on{display:block;animation:in .4s ease}
 @keyframes in{from{opacity:0;transform:translateY(12px)}}
 h1{font:800 clamp(34px,6vw,60px)/1.05 "Segoe UI",system-ui,sans-serif;letter-spacing:-1.5px;margin:.1em 0 .3em}
@@ -111,6 +111,41 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;
 @media(max-width:600px){#steps{display:none}.big{font-size:48px}.cd{font-size:120px}.podium{gap:6px}.podium-card{padding:13px 5px}.podium-medal{font-size:30px}.podium-score{font-size:20px}.reward-panel{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.celebrate-card{animation:none!important}.celebrate{animation:none!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero path{stroke-dashoffset:0}}
+
+.welcome-intro{max-width:900px;margin-bottom:20px}
+.welcome-layout{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(370px,.96fr);gap:22px;align-items:start}
+.welcome-panel{min-width:0}
+.privacy-card{max-width:none;margin:0 0 18px}
+.name-entry{margin:0 0 14px;padding:16px 18px;border:1px solid rgba(62,230,196,.3);border-radius:16px;background:rgba(62,230,196,.055)}
+.name-entry label{margin:0;font-size:16px}
+.name-entry input{max-width:none;width:100%;margin-top:8px}
+.name-entry .note{margin:7px 0 0}
+.home-error{min-height:1.4em;margin:4px 0;color:var(--hr);font-weight:700}
+.home-board{min-width:0;position:sticky;top:14px;padding:20px}
+.home-board-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.home-board h2{font-size:26px;margin:0 0 4px}
+.home-board-sub{font-size:13px;color:var(--mut);margin:0 0 14px}
+.board-select-label{margin:10px 0 14px;font-size:13px;color:var(--mut)}
+.board-select-label select{max-width:none;width:100%;margin-top:6px;font-size:15px}
+.board-ranking{display:grid;gap:8px}
+.leaderboard-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:11px;padding:9px 11px;border:1px solid var(--bd);border-radius:13px;background:rgba(255,255,255,.025);min-width:0}
+.leaderboard-row.champion{padding:15px 13px;border:2px solid rgba(255,200,87,.8);background:linear-gradient(110deg,rgba(255,200,87,.19),rgba(255,200,87,.045));box-shadow:0 0 26px rgba(255,200,87,.12)}
+.leaderboard-row.silver{border-color:rgba(205,218,235,.48);background:rgba(205,218,235,.055)}
+.leaderboard-row.bronze{border-color:rgba(213,140,92,.45);background:rgba(213,140,92,.055)}
+.rank-badge{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--gl);font-weight:900;color:var(--mut);font-size:14px}
+.champion .rank-badge{width:42px;height:42px;font-size:25px;background:rgba(255,200,87,.18);color:var(--amb)}
+.rank-person{min-width:0}
+.rank-person strong{display:block;overflow-wrap:anywhere;font-size:15px;line-height:1.2}
+.champion .rank-person strong{font-size:20px;color:#ffe19a}
+.rank-person small{display:block;color:var(--mut);font-size:11px;margin-top:3px}
+.rank-score{text-align:right;white-space:nowrap;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.champion .rank-score{font-size:19px;color:var(--amb)}
+.empty-row{opacity:.48}
+.empty-row .rank-person strong{font-weight:500}
+.home-board-foot{margin:13px 0 0;color:var(--mut);font-size:12px;line-height:1.45}
+@media(max-width:980px){.welcome-layout{grid-template-columns:1fr}.home-board{position:static}.welcome-intro{max-width:none}}
+@media(max-width:600px){main{padding:22px 14px 80px}.home-board{padding:15px}.leaderboard-row{grid-template-columns:36px minmax(0,1fr) auto;gap:8px;padding:8px}.champion .rank-person strong{font-size:17px}.rank-score{font-size:12px}.champion .rank-score{font-size:16px}}
+
 </style>
 </head>
 <body>
@@ -118,41 +153,65 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;
 <header>
 <div class="logo"><svg viewBox="0 0 46 22" aria-hidden="true"><path d="M0 11h12l4-9 6 18 5-9h19"/></svg>STRESS<i>LESS</i></div>
 <ol id="steps"><li>Consent</li><li>Pulse</li><li>Game</li><li>Pulse</li><li>Results</li></ol>
-<div><button class="btn ghost small" id="lbbtn">🏆 Leaderboards</button><button class="btn ghost small" id="snd">Sound on</button><button class="btn ghost small" id="fs">Full screen</button></div>
+<div><button class="btn ghost small" id="snd">Sound on</button><button class="btn ghost small" id="fs">Full screen</button></div>
 </header>
 <main>
 
 <section id="welcome" class="screen on">
-<h1>How does your body handle a little pressure?</h1>
-<p class="lead">Play one 60-second brain game that gets harder as you go. We check your pulse before and after, then show you what changed and how to settle back down.</p>
-<svg class="hero" viewBox="0 0 700 90" aria-hidden="true"><path d="M0 45H250l16-40 26 80 20-40H700"/></svg>
-<div class="privacy-card">
-  <strong>🔒 Your privacy comes first</strong>
-  <ul>
-    <li>If you choose to save your score, we ask for a first name or nickname only. Do not enter a surname, full legal name, phone number, email address, home address, date of birth or school roll number.</li>
-    <li>Your first name or nickname will appear beside your score on the STRESSLESS leaderboard on this device. Choose a nickname instead if you do not want your first name displayed.</li>
-    <li>Your actual age is used during this visit to choose a broad pulse-reference guide and game difficulty. Your exact age is not saved; saved records keep only a broad age band, your display name, game result and the pulse readings you enter.</li>
-    <li>Pulse readings and age band are never shown on the leaderboard. They are visible in the participant’s result and in the operator dashboard on this device. The dashboard is not password-protected in this prototype.</li>
-    <li>This first version has no cloud database. Records stay in this browser until deleted or browser data is cleared, and someone using this same device/browser may be able to view them.</li>
-    <li>You can still play without saving. That choice creates no saved record and no leaderboard entry.</li>
-  </ul>
-</div>
-<label class="chk"><input type="checkbox" id="consent"><span>I agree to save my first name or nickname, game result and the pulse readings I enter in this browser on this device. I understand my display name appears on the on-screen leaderboard, the records are not cloud-synced yet, and they can be erased.</span></label>
-<p class="note">Taking part is your choice. This activity is for learning and reflection, not a medical test or a diagnosis.</p>
-<p><span class="storage-status" id="storageBadge">Checking local storage…</span></p>
-<button class="btn" id="go" disabled>Begin with local saving</button>
-<button class="btn ghost" id="noSave">Play without saving</button>
+  <div class="welcome-intro">
+    <h1>How does your body handle a little pressure?</h1>
+    <p class="lead">Play one 60-second brain game that gets harder as you go. We check your pulse before and after, then show you what changed and how to settle back down.</p>
+    <svg class="hero" viewBox="0 0 700 90" aria-hidden="true"><path d="M0 45H250l16-40 26 80 20-40H700"/></svg>
+  </div>
+  <div class="welcome-layout">
+    <div class="welcome-panel">
+      <div class="privacy-card">
+        <strong>🔒 Your privacy comes first</strong>
+        <ul>
+          <li>To save a score, enter the participant’s first name or a chosen nickname. That exact name appears on the leaderboard; no random STRESSLESS ID is shown. Do not enter a surname, phone number, email address, home address, date of birth or school roll number.</li>
+          <li>Your actual age is used during this visit to choose a broad pulse-reference guide and game difficulty. Your exact age is not saved; saved records keep only a broad age band, the display name, game result and pulse readings you enter.</li>
+          <li>Pulse readings and age band are never shown on the public leaderboard. They are visible in the participant’s result and in the operator dashboard on this device. The dashboard is not password-protected in this prototype.</li>
+          <li>This first version has no cloud database. Records stay in this browser until deleted or browser data is cleared, and someone using this same device/browser may be able to view them.</li>
+          <li>You can still play without saving. That choice creates no saved record and no leaderboard entry.</li>
+        </ul>
+      </div>
+      <div class="name-entry">
+        <label for="displayName">Participant’s first name or nickname <span class="note">(shown exactly as entered)</span>
+          <input id="displayName" type="text" maxlength="40" autocomplete="off" autocapitalize="words" placeholder="Enter the participant’s name">
+        </label>
+        <p class="note">Use a first name or nickname only. Choose a nickname when the participant does not want their first name displayed.</p>
+      </div>
+      <label class="chk"><input type="checkbox" id="consent"><span>I agree to save the participant’s name, game result and the pulse readings entered in this browser on this device. I understand the name appears on the on-screen leaderboard, records are not cloud-synced yet, and they can be erased.</span></label>
+      <p class="note">Taking part is the participant’s choice. This activity is for learning and reflection, not a medical test or a diagnosis.</p>
+      <p><span class="storage-status" id="storageBadge">Checking local storage…</span></p>
+      <p class="home-error" id="homeError" aria-live="polite"></p>
+      <button class="btn" id="go" disabled>Begin with local saving</button>
+      <button class="btn ghost" id="noSave">Play without saving</button>
+    </div>
+    <aside class="home-board glass" aria-label="Live leaderboard">
+      <div class="home-board-head">
+        <div><h2>🏆 Live leaderboard</h2><p class="home-board-sub">The current top 15 for each game, updated after saved attempts</p></div>
+        <span class="chip ok">TOP 15</span>
+      </div>
+      <label class="board-select-label" for="homeLbSelect">Choose a game
+        <select id="homeLbSelect">
+          <option value="colour">🎨 Colour Chaos</option>
+          <option value="reflex">⚡ Reflex Rush</option>
+          <option value="memory">🧠 Memory Meltdown</option>
+          <option value="math">➗ Math Under Fire</option>
+          <option value="multi">🎯 Multitask Madness</option>
+        </select>
+      </label>
+      <div id="homeLbContent" class="board-ranking" aria-live="polite"></div>
+      <p class="home-board-foot">Rank order: highest score, then accuracy, then faster average reaction time. Only each participant’s best score is counted. Use different nicknames when two participants share a first name. Pulse readings and age bands never appear here.</p>
+      <p class="home-board-foot" id="homeLbStorage">Loading local leaderboard…</p>
+    </aside>
+  </div>
 </section>
-
 <section id="pulse1" class="screen">
 <h2>Start with a resting pulse</h2>
 <p class="lead">Sit comfortably and quietly for about a minute before measuring. You can stop or leave at any point.</p>
 <div class="glass" style="max-width:520px">
-<div id="nameField">
-<label style="margin-top:0">First name or nickname <span class="note">(shown on the leaderboard)</span>
-<input id="displayName" type="text" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="e.g. Aanya or SkyRunner"></label>
-<p class="note">Use a first name or nickname only. Please do not enter a surname or any contact details. If you prefer not to share a display name, go back and choose “Play without saving”.</p>
-</div>
 <label style="margin-top:0" id="pulse1Label">Pulse in beats per minute<input id="p1" type="number" inputmode="numeric" min="30" max="220"></label>
 <label>Age in years<input id="age" type="number" inputmode="numeric" min="5" max="99" step="1" placeholder="Enter your age"></label>
 <p class="note">Your exact age is used only during this visit. If you choose to save, the record stores only a broad age band, not your exact age or date of birth.</p>
@@ -194,15 +253,6 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;
 <button class="btn" id="recDone" style="display:none">Back to results</button>
 </section>
 
-<section id="leaderboards" class="screen">
-  <h2>🏆 Hall of Fame</h2>
-  <p class="lead">Each game has three podium places. Rankings use score first, accuracy second, then average reaction time. Pulse readings are never shown here.</p>
-  <div id="lbStorage" class="note"></div>
-  <div class="lb-tabs" id="lbTabs"></div>
-  <div id="lbContent"></div>
-  <p><button class="btn ghost" id="lbHome">Back to start</button></p>
-</section>
-
 <section id="ops" class="screen"></section>
 </main>
 <button class="btn ghost small" id="opsbtn">Operator</button>
@@ -217,10 +267,10 @@ function loadRecords(){try{const raw=localStorage.getItem(STORE_KEY);const a=raw
 let S=loadRecords();
 function persistRecords(){try{localStorage.setItem(STORE_KEY,JSON.stringify(S));STORE_OK=true;return true}catch(e){STORE_OK=false;return false}}
 function storageLabel(){return STORE_OK?"Saved on this device":"Browser storage unavailable — this result may not survive refresh"}
-function updateStorageBadge(){const el=$("storageBadge");if(el){el.textContent=storageLabel();el.classList.toggle("warn",!STORE_OK)}const lb=$("lbStorage");if(lb)lb.textContent=storageLabel()+". Firebase cloud sync will be added in the next phase."}
+function updateStorageBadge(){const el=$("storageBadge");if(el){el.textContent=storageLabel();el.classList.toggle("warn",!STORE_OK)}const lb=$("homeLbStorage");if(lb)lb.textContent=storageLabel()+". This board is local to this browser; Firebase cloud sync is the next phase."}
 function randomEntryKey(){try{if(crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}return "entry-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2)}
 function normalizeDisplayName(v){return String(v||"").trim().replace(/\s+/g," ").toLocaleLowerCase()}
-function validDisplayName(v){return /^[\p{L}\p{M}][\p{L}\p{M} .'-]{0,23}$/u.test(v)}
+function validDisplayName(v){return /^[\p{L}\p{M}][\p{L}\p{M} .'-]{0,39}$/u.test(v)}
 function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 const press=()=>Math.min(1,(Date.now()-T0)/(DUR*1e3)),phase=t=>t<10?0:t<30?1:t<50?2:3;
 const STEP={welcome:0,pulse1:1,pcheck:1,pick:2,play:2,pulse2:3,report:4,recover:4};
@@ -239,12 +289,10 @@ const P=Array.from({length:110},()=>({x:Math.random()*c.width,y:-20-Math.random(
 (function d(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.s+=.05)*1.5;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.r,p.r*.6)});if(++f<240)requestAnimationFrame(d);else x.clearRect(0,0,c.width,c.height)})()}
 function averageReaction(r){return Number.isFinite(Number(r.rtMs))&&Number(r.rtMs)>0?Number(r.rtMs):Infinity}
 function compareRecords(a,b){return Number(b.score)-Number(a.score)||Number(b.acc)-Number(a.acc)||averageReaction(a)-averageReaction(b)||Number(a.t)-Number(b.t)}
-function gameLeaders(key){const best=new Map();S.filter(r=>r.gameKey===key&&Number(r.attempts)>0).forEach(r=>{const participant=normalizeDisplayName(r.displayName);const old=best.get(participant);if(!old||compareRecords(r,old)<0)best.set(participant,r)});return [...best.values()].sort(compareRecords).slice(0,3)}
-function medalFor(place){return place===1?{icon:"🥇",name:"Gold Champion",cls:"first"}:place===2?{icon:"🥈",name:"Silver Runner-up",cls:"second"}:{icon:"🥉",name:"Bronze Finisher",cls:"third"}}
-function makePodium(key){const names=[1,2,3],leaders=gameLeaders(key);return `<div class="podium">${names.map(place=>{const r=leaders[place-1],m=medalFor(place);return `<div class="podium-card ${m.cls}"><div class="podium-medal">${m.icon}</div><div class="podium-place">${place}${place===1?"st":place===2?"nd":"rd"} place</div>${r?`<strong class="podium-id">${escapeHTML(r.displayName)}</strong><div class="podium-score">${Number(r.score).toLocaleString()} pts</div><div class="podium-meta">${Number(r.acc)||0}% accuracy</div>`:`<div class="empty-place">Waiting for a score</div>`}</div>`}).join("")}</div>`}
-function renderLeaderboards(){const keys=Object.keys(GAMES);$("lbTabs").innerHTML=keys.map(k=>`<button class="lb-tab ${k===LB_KEY?"active":""}" data-lb="${k}">${GAMES[k].ic} ${GAMES[k].name}</button>`).join("");const leaders=gameLeaders(LB_KEY);$("lbContent").innerHTML=`<div class="glass"><h3>${GAMES[LB_KEY].name} · Top 3</h3>${makePodium(LB_KEY)}<p class="lb-note">Only the best score per display name is counted for this game. If two people share a first name, choose different nicknames so the leaderboard can distinguish them. Tie-breaks: accuracy, then faster average reaction. Pulse data and age group are private and excluded.</p>${leaders.length?`<div class="lb-table-wrap"><table><thead><tr><th>Place</th><th>Display name</th><th>Score</th><th>Accuracy</th></tr></thead><tbody>${leaders.map((r,i)=>`<tr><td>${["🥇","🥈","🥉"][i]}</td><td>${escapeHTML(r.displayName)}</td><td>${Number(r.score).toLocaleString()} pts</td><td>${Number(r.acc)||0}%</td></tr>`).join("")}</tbody></table></div>`:`<p class="note">No completed attempts yet. Be the first to claim a podium place.</p>`}</div>`;updateStorageBadge()}
-function openLeaderboards(key){LB_KEY=key||LB_KEY;renderLeaderboards();show("leaderboards")}
-function celebrate(rank,saved=true,saveChoice=true){const reward=rank>=0?medalFor(rank+1):null;const icon=reward?reward.icon:"✨";const title=reward?reward.name:"Challenge complete!";const sub=reward?`You are currently in ${rank+1}${rank===0?"st":rank===1?"nd":"rd"} place for this game. Your display name is shown on this game’s leaderboard.`:!saveChoice?"You chose not to save this attempt. It will not appear on the leaderboard.":saved?"Your score is saved on this device. Aim for one of the three podium places.":"Your result could not be saved by this browser. You can still view your personal result.";const o=document.createElement("div");o.className="celebrate";o.innerHTML=`<div class="celebrate-card"><div class="celebrate-icon">${icon}</div><h2>${title}</h2><p>${sub}</p><button class="btn" id="celebrateClose">See my results</button></div>`;document.body.append(o);$("celebrateClose").onclick=()=>o.remove();confetti();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*125));setTimeout(()=>{if(o.isConnected)o.remove()},4200)}
+function gameLeaders(key,limit=15){const best=new Map();S.filter(r=>r.gameKey===key&&Number(r.attempts)>0).forEach(r=>{const participant=normalizeDisplayName(r.displayName);const old=best.get(participant);if(!old||compareRecords(r,old)<0)best.set(participant,r)});return [...best.values()].sort(compareRecords).slice(0,limit)}
+function medalFor(place){return place===1?{icon:"🥇",name:"Gold Champion",cls:"first"}:place===2?{icon:"🥈",name:"Silver Runner-up",cls:"second"}:place===3?{icon:"🥉",name:"Bronze Finisher",cls:"third"}:null}
+function renderHomeLeaderboard(){const select=$("homeLbSelect"),content=$("homeLbContent");if(!select||!content)return;LB_KEY=select.value||LB_KEY;const leaders=gameLeaders(LB_KEY,15);const rows=Array.from({length:15},(_,i)=>{const place=i+1,r=leaders[i];if(!r)return `<div class="leaderboard-row empty-row"><span class="rank-badge">${place}</span><div class="rank-person"><strong>Open position</strong><small>Waiting for a saved score</small></div><span class="rank-score">—</span></div>`;const medal=place<=3?medalFor(place):null;return `<div class="leaderboard-row ${place===1?"champion":place===2?"silver":place===3?"bronze":""}"><span class="rank-badge">${medal?medal.icon:"#"+place}</span><div class="rank-person"><strong>${escapeHTML(r.displayName)}</strong><small>${place===1?"🥇 FIRST PLACE · CURRENT CHAMPION":place===2?"SECOND PLACE":place===3?"THIRD PLACE":place+"th place"} · ${Number(r.acc)||0}% accuracy</small></div><span class="rank-score">${Number(r.score).toLocaleString()} pts</span></div>`}).join("");content.innerHTML=rows;updateStorageBadge()}
+function celebrate(rank,saved=true,saveChoice=true){const reward=rank>=0&&rank<3?medalFor(rank+1):null;const icon=reward?reward.icon:"✨";const title=reward?reward.name:"Challenge complete!";const placeText=rank>=0?`You are currently in ${rank+1}${rank===0?"st":rank===1?"nd":rank===2?"rd":"th"} place on this game’s 15-place leaderboard.`:"Your score is saved. Check the home-screen leaderboard to see whether you made the top 15.";const sub=reward?placeText:!saveChoice?"You chose not to save this attempt. It will not appear on the leaderboard.":saved?placeText:"Your result could not be saved by this browser. You can still view your personal result.";const o=document.createElement("div");o.className="celebrate";o.innerHTML=`<div class="celebrate-card"><div class="celebrate-icon">${icon}</div><h2>${title}</h2><p>${sub}</p><button class="btn" id="celebrateClose">See my results</button></div>`;document.body.append(o);$("celebrateClose").onclick=()=>o.remove();confetti();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*125));setTimeout(()=>{if(o.isConnected)o.remove()},4200)}
 
 const GAMES={
 colour:{name:"Colour Chaos",ic:"🎨",sk:"Focus under conflict",blurb:"Say the colour, ignore the word.",
@@ -311,23 +359,27 @@ $("fs").onclick=()=>document.fullscreenElement?document.exitFullscreen():documen
 $("consent").onchange=e=>syncConsentButton();
 function syncConsentButton(){$("go").disabled=!$("consent").checked||!STORE_OK;$("go").textContent=STORE_OK?"Begin with local saving":"Local saving unavailable"}
 function beginParticipation(save){
-  V={entryId:randomEntryKey(),save:!!save,displayName:""};
-  $("nameField").style.display=save?"block":"none";
-  $("displayName").value="";
+  let displayName="";
+  if(save){
+    displayName=$("displayName").value.trim().replace(/\s+/g," ");
+    if(!$("consent").checked){$("homeError").textContent="Please tick the consent box before saving a score.";return}
+    if(!displayName){$("homeError").textContent="Enter the participant’s first name or nickname before saving.";$("displayName").focus();return}
+    if(!validDisplayName(displayName)){$("homeError").textContent="Use letters, spaces, apostrophes, dots or hyphens only, up to 40 characters. Use a first name or nickname.";$("displayName").focus();return}
+    if(!STORE_OK){$("homeError").textContent="Local browser storage is unavailable. Please use Play without saving.";return}
+  }else{$("displayName").value="";$("homeError").textContent=""}
+  $("homeError").textContent="";
+  V={entryId:randomEntryKey(),save:!!save,displayName};
   show("pulse1");
-  if(save)$("displayName").focus();else $("p1").focus();
+  $("p1").focus();
 }
 $("go").onclick=()=>beginParticipation(true);
 $("noSave").onclick=()=>beginParticipation(false);
-$("lbbtn").onclick=()=>openLeaderboards();
-$("lbHome").onclick=()=>reset();
-$("lbTabs").onclick=e=>{const b=e.target.closest("[data-lb]");if(b)openLeaderboards(b.dataset.lb)};
+$("homeLbSelect").onchange=()=>renderHomeLeaderboard();
 const okn=(v,lo,hi)=>v!==""&&Number.isInteger(+v)&&+v>=lo&&+v<=hi;
 $("toPick").onclick=()=>{
 if(!okn($("p1").value,30,220)){$("e1").textContent="Enter a pulse between 30 and 220 beats per minute.";return}
 const age=$("age").value;
 if(!okn(age,5,99)){$("e1").textContent="Enter an age between 5 and 99 years.";return}
-if(V.save){const name=$("displayName").value.trim().replace(/\s+/g," ");if(!name){$("e1").textContent="Enter a first name or nickname to appear on the leaderboard, or choose Play without saving.";$("displayName").focus();return}if(!validDisplayName(name)){ $("e1").textContent="Use letters, spaces, apostrophes, dots or hyphens only, up to 24 characters. Please use a first name or nickname, not a full name.";$("displayName").focus();return}V.displayName=name}else{V.displayName=""}
 $("e1").textContent="";V.age=Number(age);V.L=V.age<=8?0:V.age<=13?1:2;V.group=GRP[V.L];V.p1=+$("p1").value;pulseCheck();return}
 function toGames(){
 V.pool=Object.keys(GAMES).filter(k=>V.L>0||k!=="multi");
@@ -360,8 +412,8 @@ function run(){T0=Date.now();G={ok:0,bad:0,st:0,pts:0,rts:[],ph:[[0,0],[0,0],[0,
 tick=setInterval(()=>{const t=(Date.now()-T0)/1e3,left=Math.max(0,DUR-t),p=press();$("clock").textContent=Math.ceil(left);$("bar").style.width=p*100+"%";$("ph").textContent=PH[phase(t)];vig(p,(1.2-.7*p).toFixed(2));
 if(left<=0){halt();show("pulse2");$("p2").focus()}},100)}
 function halt(){clearInterval(tick);if(clean)clean();clean=null;vig(0,1.2)}
-function clearParticipantInputs(){["p1","age","p2","displayName"].forEach(i=>$(i).value="");$("e1").textContent="";$("e2").textContent="";$("nameField").style.display="block"}
-function reset(){recOn=false;V=null;clearParticipantInputs();$("consent").checked=false;$("go").disabled=true;$("report").innerHTML="";show("welcome");updateStorageBadge()}
+function clearParticipantInputs(){["p1","age","p2","displayName"].forEach(i=>$(i).value="");$("e1").textContent="";$("e2").textContent="";$("homeError").textContent=""}
+function reset(){recOn=false;V=null;clearParticipantInputs();$("consent").checked=false;$("report").innerHTML="";show("welcome");updateStorageBadge();syncConsentButton();renderHomeLeaderboard()}
 $("stop").onclick=()=>{halt();reset()};
 
 $("toReport").onclick=()=>{
@@ -376,8 +428,8 @@ const pa=G.ph.map(([a,b])=>a+b?Math.round(a/(a+b)*100):null),mx=Math.max(V.p1,V.
 let ins="";if(pa[0]!==null&&pa[2]!==null){const x=pa[0]-pa[2];ins=x>=15?`Your accuracy was about ${x} percentage points lower in the peak stage than the warm-up stage.`:x<=-5?"Your accuracy was higher in the peak stage than the warm-up stage.":"Your accuracy was broadly steady across the stages."}
 const msg={down:"Your second pulse reading was lower than the first.",same:"Your second pulse reading was close to the first.",up:"Your second pulse reading was higher than the first."}[band];
 const bar=(h,t,s,c)=>`<div class="pb"><b>${t}</b><i style="height:${h}%;${c?"background:"+c:""}"></i><small>${s}</small></div>`;
-const reward=rank>=0?medalFor(rank+1):null;
-const rewardHTML=reward?`<div class="reward-panel"><div class="reward-icon">${reward.icon}</div><div><b>${reward.name} · currently #${rank+1}</b><span>Your score is in the top three for ${GAMES[V.game].name}.</span></div></div>`:V.save&&saved?`<div class="msg"><p style="margin:0">Your score has been saved. The podium has only three places — check the leaderboard to see where you stand.</p></div>`:`<div class="msg"><p style="margin:0">${V.save?"This browser could not save your result, so it was not added to the leaderboard.":"You chose not to save this attempt, so it was not added to the leaderboard."}</p></div>`;
+const reward=rank>=0&&rank<3?medalFor(rank+1):null;
+const rewardHTML=reward?`<div class="reward-panel"><div class="reward-icon">${reward.icon}</div><div><b>${reward.name} · currently #${rank+1}</b><span>Your score is in the top three for ${GAMES[V.game].name}.</span></div></div>`:V.save&&saved?`<div class="msg"><p style="margin:0">Your score is saved${rank>=0?` and is currently #${rank+1} on the 15-place leaderboard`:", but is currently outside the top 15"}. Return to the home screen to see the updated board.</p></div>`:`<div class="msg"><p style="margin:0">${V.save?"This browser could not save your result, so it was not added to the leaderboard.":"You chose not to save this attempt, so it was not added to the leaderboard."}</p></div>`;
 $("report").innerHTML=`<h2>Your results</h2>
 <p class="note">${V.save?`Leaderboard display name: <span class="code-chip">${escapeHTML(V.displayName)}</span>`:"You chose not to provide a display name or save this attempt."}</p>
 <div class="hero2"><small>Change in pulse · private reflection</small><b style="color:${col}">${sg}${d} bpm</b><small>${V.p1} to ${V.p2} bpm · ${sg}${pct.toFixed(1)}%</small></div>
@@ -386,9 +438,9 @@ $("report").innerHTML=`<h2>Your results</h2>
 <div class="stats"><div class="glass stat"><small>${GAMES[V.game].name}</small><b>${G.pts} pts</b></div><div class="glass stat"><small>Correct</small><b>${G.ok} of ${tot}</b></div><div class="glass stat"><small>Average reaction</small><b>${rt?(rt/1000).toFixed(2)+" s":"n/a"}</b></div></div>
 ${rewardHTML}<div class="msg ${band==="up"?"up":""}"><p style="margin:0">${msg} Pulse can change for many reasons, including movement, excitement and breathing. This comparison does not measure stress, calmness or health.</p></div>${tipCard(band,d,pa)}
 <p class="storage-status ${V.save&&saved?"":"warn"}">${!V.save?"Not saved — this result will not appear on a leaderboard":saved?"✓ "+storageLabel():"⚠ "+storageLabel()}</p>
-<button class="btn" id="rec">Try the 30-second reset</button><button class="btn ghost" id="prt">Print take-home sheet</button><button class="btn" id="next">Finish & view this game’s leaderboard</button><button class="btn red" id="erase">${saved?"Delete my saved result & finish":"Finish without a saved result"}</button>
+<button class="btn" id="rec">Try the 30-second reset</button><button class="btn ghost" id="prt">Print take-home sheet</button><button class="btn" id="next">Finish & return to the home leaderboard</button><button class="btn red" id="erase">${saved?"Delete my saved result & finish":"Finish without a saved result"}</button>
 <p class="note">${V.save?"Your display name and pulse readings are stored locally for this demo. Your display name appears on the on-screen leaderboard; pulse readings are never shown there. This version has no cloud backup yet. Exported CSV files include pulse readings and must be kept private.":"You chose not to save this attempt. It will not appear on the leaderboard and will disappear when you finish."}</p>`;
-$("rec").onclick=recover;$("prt").onclick=()=>print();$("next").onclick=()=>{const k=V.game;V=null;clearParticipantInputs();openLeaderboards(k)};$("erase").onclick=()=>{const k=V.game;if(saved){S=S.filter(x=>x.id!==V.entryId);const removed=persistRecords();if(!removed)alert("This browser could not confirm deletion from local storage. Please clear this site's browser data or ask the operator for help.")}V=null;clearParticipantInputs();openLeaderboards(k)};show("report");
+$("rec").onclick=recover;$("prt").onclick=()=>print();$("next").onclick=()=>{const k=V.game;reset();$("homeLbSelect").value=k;LB_KEY=k;renderHomeLeaderboard()};$("erase").onclick=()=>{const k=V.game;if(saved){S=S.filter(x=>x.id!==V.entryId);const removed=persistRecords();if(!removed)alert("This browser could not confirm deletion from local storage. Please clear this site's browser data or ask the operator for help.")}reset();$("homeLbSelect").value=k;LB_KEY=k;renderHomeLeaderboard()};show("report");
 setTimeout(()=>document.querySelectorAll(".pb i").forEach(i=>i.style.height=i.style.height),0);celebrate(rank,saved,V.save)};
 
 const TIPS={
@@ -438,7 +490,7 @@ function ops(){const avg=S.length?(S.reduce((a,r)=>a+(Number(r.d)||0),0)/S.lengt
 $("ops").innerHTML=`<h2>Local operator dashboard</h2>
 <p class="note">This dashboard reads only the records saved in this browser on this device. It is not password-protected in this prototype. Do not treat GitHub Pages/local storage as a secure database. Firebase Authentication and Firestore Rules will be added in the next phase.</p>
 <div class="stats"><div class="glass stat"><small>Saved attempts</small><b>${S.length}</b></div><div class="glass stat"><small>Games represented</small><b>${new Set(S.map(r=>r.gameKey)).size}/5</b></div><div class="glass stat"><small>Average pulse change</small><b>${avg} bpm</b></div><div class="glass stat"><small>Average accuracy</small><b>${acc}</b></div></div>
-<div class="glass"><h3>Podium snapshot</h3>${Object.keys(GAMES).map(k=>`<p><b>${GAMES[k].ic} ${GAMES[k].name}:</b> ${gameLeaders(k).map((r,i)=>`${["🥇","🥈","🥉"][i]} ${escapeHTML(r.displayName)} — ${r.score} pts`).join(" · ")||"No scores yet"}</p>`).join("")}</div>
+<div class="glass"><h3>Podium snapshot</h3>${Object.keys(GAMES).map(k=>`<p><b>${GAMES[k].ic} ${GAMES[k].name}:</b> ${gameLeaders(k,3).map((r,i)=>`${["🥇","🥈","🥉"][i]} ${escapeHTML(r.displayName)} — ${r.score} pts`).join(" · ")||"No scores yet"}</p>`).join("")}</div>
 ${S.length?`<div class="glass" style="overflow-x:auto;margin-top:14px"><h3>Local saved records</h3><table><tr><th>Display name</th><th>Age band</th><th>Game</th><th>Before</th><th>After</th><th>Change</th><th>Score</th><th>Accuracy</th></tr>
 ${S.slice().sort((a,b)=>b.t-a.t).map(r=>`<tr><td>${escapeHTML(r.displayName)}</td><td>${escapeHTML(r.group)}</td><td>${escapeHTML(r.game)}</td><td>${r.p1}</td><td>${r.p2}</td><td>${r.d>0?"+":""}${r.d}</td><td>${r.score}</td><td>${r.acc}%</td></tr>`).join("")}</table></div>`:'<p class="lead">No records have been saved yet.</p>'}
 <p><button class="btn" id="csv">Download Excel-compatible CSV</button><button class="btn red" id="wipe" ${S.length?"":"disabled"}>Delete all local records</button><button class="btn ghost" id="back">Close dashboard</button></p>
@@ -447,9 +499,9 @@ $("opsbtn").onclick=()=>{ops();show("ops")};
 $("ops").onclick=e=>{if(e.target.id==="wipe"&&confirm("Delete ALL "+S.length+" locally saved records? This cannot be undone.")){try{localStorage.removeItem(STORE_KEY);S=[];STORE_OK=true;ops();updateStorageBadge()}catch(err){STORE_OK=false;alert("The browser did not allow record deletion. Clear this site's browser data manually.");ops();updateStorageBadge()}}
 if(e.target.id==="csv"){if(confirm("The Excel file includes pulse readings. Keep it private and do not share it publicly. Download now?"))downloadCSV()}if(e.target.id==="back")reset()};
 
-["p1","age","displayName"].forEach(i=>$(i).onkeydown=e=>{if(e.key==="Enter")$("toPick").click()});$("p2").onkeydown=e=>{if(e.key==="Enter")$("toReport").click()};
-window.addEventListener("storage",e=>{if(e.key!==STORE_KEY)return;S=loadRecords();updateStorageBadge();if($("leaderboards").classList.contains("on"))renderLeaderboards()});
-updateStorageBadge();syncConsentButton();
+["p1","age"].forEach(i=>$(i).onkeydown=e=>{if(e.key==="Enter")$("toPick").click()});$("displayName").onkeydown=e=>{if(e.key==="Enter")$("go").click()};$("p2").onkeydown=e=>{if(e.key==="Enter")$("toReport").click()};
+window.addEventListener("storage",e=>{if(e.key!==STORE_KEY)return;S=loadRecords();updateStorageBadge();renderHomeLeaderboard()});
+updateStorageBadge();syncConsentButton();renderHomeLeaderboard();
 </script>
 </body>
 </html>
