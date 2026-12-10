@@ -354,60 +354,22 @@ function persistRecords(){try{localStorage.setItem(STORE_KEY,JSON.stringify(S));
 function storageLabel(){return STORE_OK?"Saved on this device":"Browser storage unavailable — this result may not survive refresh"}
 function updateStorageBadge(){const el=$("storageBadge");if(el){el.textContent=storageLabel();el.classList.toggle("warn",!STORE_OK)}const lb=$("homeLbStorage");if(lb)lb.textContent=storageLabel()+". This board is local to this browser only. Firebase is required for a shared big-screen leaderboard."}
 
-/* Load the QR library on demand. Try two CDNs in sequence and await the result,
-   so the QR panels do not report failure while the fallback is still loading. */
-let qrLibraryPromise=null;
-function ensureQRCode(){
-  if(window.QRCode)return Promise.resolve(true);
-  if(qrLibraryPromise)return qrLibraryPromise;
-  qrLibraryPromise=(async()=>{
-    const sources=[
-      "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js",
-      "https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js"
-    ];
-    for(const src of sources){
-      const loaded=await new Promise(resolve=>{
-        const script=document.createElement("script");script.src=src;script.async=true;
-        script.onload=()=>resolve(!!window.QRCode);
-        script.onerror=()=>{script.remove();resolve(false)};
-        document.head.appendChild(script);
-      });
-      if(loaded)return true;
-    }
-    return false;
-  })();
-  return qrLibraryPromise;
-}
-
-/* Access QR: generated in the browser from the currently deployed URL. */
-let accessQr=null;
-function currentWebsiteURL(){return location.href.split("#")[0]}
-async function openQR(){
-  const modal=$("qrModal"),box=$("qrCode"),url=currentWebsiteURL();
-  modal.hidden=false;box.innerHTML="";$("qrUrl").textContent=url;
-  if(location.protocol!=="https:"&&location.protocol!=="http:"){
-    $("qrHint").textContent="This page is being opened as a local file. Publish it to GitHub Pages first, then open its https:// address to create a QR that phones can scan.";
-    box.innerHTML='<div class="qr-unavailable">Publish the website first</div>';$ ("qrDownload").disabled=true;return;
-  }
-  box.textContent="Loading QR generator…";$ ("qrDownload").disabled=true;
-  const ready=await ensureQRCode();
-  if(modal.hidden)return;
-  if(!ready){
-    box.innerHTML='<div class="qr-unavailable">QR library unavailable</div>';
-    $("qrHint").textContent="Both QR library sources failed to load. Check the internet connection or use the website link shown above.";
-    return;
-  }
-  box.innerHTML="";
-  accessQr=new QRCode(box,{text:url,width:260,height:260,colorDark:"#07101f",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
-  $("qrDownload").disabled=false;
-  $("qrHint").textContent="The QR contains the public website link. Anyone with the QR or URL can open the participant website. Each device currently stores its own scores; Firebase is needed to combine results.";
+/* QR codes are static image files stored in this GitHub repository.
+   This avoids third-party QR-library/CDN failures on visitors' phones. */
+function currentWebsiteURL(){return "https://ruthwi401.github.io/ignite-/"}
+function openQR(){
+  const modal=$("qrModal"),box=$("qrCode");
+  modal.hidden=false;box.innerHTML="";$ ("qrUrl").textContent=currentWebsiteURL();
+  const img=document.createElement("img");
+  img.src="STRESSLESS_website_QR.png";img.alt="QR code to open the STRESSLESS website";
+  img.width=260;img.height=260;img.decoding="async";
+  img.onload=()=>{$("qrDownload").disabled=false;$ ("qrHint").textContent="Scan this code to open STRESSLESS. If the website address changes, a new QR will be needed."};
+  img.onerror=()=>{box.innerHTML='<div class="qr-unavailable">Website QR image not found</div>';$ ("qrDownload").disabled=true;$ ("qrHint").textContent="Upload STRESSLESS_website_QR.png to the root of your GitHub repository."};
+  box.append(img);$ ("qrDownload").disabled=true;
 }
 function closeQR(){$("qrModal").hidden=true}
 function downloadAccessQR(){
-  const box=$("qrCode"),img=box.querySelector("img"),canvas=box.querySelector("canvas");
-  const data=img&&img.src?img.src:(canvas&&canvas.toDataURL?canvas.toDataURL("image/png"):"");
-  if(!data){alert("The QR image is not ready yet. Please reopen the QR panel and try again.");return}
-  const a=document.createElement("a");a.href=data;a.download="STRESSLESS-access-QR.png";document.body.append(a);a.click();a.remove();
+  const a=document.createElement("a");a.href="STRESSLESS_website_QR.png";a.download="STRESSLESS_website_QR.png";document.body.append(a);a.click();a.remove();
 }
 async function copyWebsiteLink(){
   const url=currentWebsiteURL();
@@ -415,30 +377,21 @@ async function copyWebsiteLink(){
   catch(e){const t=document.createElement("textarea");t.value=url;document.body.append(t);t.select();const ok=document.execCommand("copy");t.remove();$("qrHint").textContent=ok?"Website link copied.":"Copy was blocked by this browser. Select and copy the link shown above."}
 }
 
-/* The post-game QR links to the uploaded Stress Decoded booklet PDF. */
-const GUIDE_PDF_FILENAME="resources/stressless-booklet.pdf";
-function stressDecodedGuideURL(){return new URL(GUIDE_PDF_FILENAME,location.href.split("#")[0]).href}
+/* The booklet PDF and its QR are stored in the resources folder. */
+const GUIDE_PDF_FILENAME="Booklet_StressDecoded_A5 (2).pdf";
+function stressDecodedGuideURL(){return new URL("resources/"+encodeURIComponent(GUIDE_PDF_FILENAME),location.href.split("#")[0]).href}
 async function renderResultsGuideQR(){
   const box=$("guideQr"),link=$("guideLink"),status=$("guideQrStatus");
   if(!box||!link)return;
   const url=stressDecodedGuideURL();
   link.href=url;link.textContent="Open the Stress Decoded booklet";
-  if(location.protocol!=="https:"&&location.protocol!=="http:"){
-    box.innerHTML='<div class="guide-qr-fallback">Publish the site and booklet first</div>';
-    if(status)status.textContent="The guide QR appears after the website is published on GitHub Pages.";
-    return;
-  }
-  box.textContent="Loading QR generator…";
-  const ready=await ensureQRCode();
-  if(!box.isConnected)return;
-  if(!ready){
-    box.innerHTML='<div class="guide-qr-fallback">QR generator unavailable</div>';
-    if(status)status.textContent="Both QR library sources failed to load. The booklet link above will still work.";
-    return;
-  }
   box.innerHTML="";
-  new QRCode(box,{text:url,width:180,height:180,colorDark:"#07101f",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
-  if(status)status.textContent="Scan this code to open the booklet later. You can also tap the link to read it now.";
+  const img=document.createElement("img");
+  img.src="resources/StressDecoded_booklet_QR.png";img.alt="QR code to open the Stress Decoded booklet";
+  img.width=180;img.height=180;img.decoding="async";
+  img.onerror=()=>{box.innerHTML='<div class="guide-qr-fallback">Booklet QR image not found</div>';if(status)status.textContent="Upload StressDecoded_booklet_QR.png into the resources folder. The booklet link above remains available."};
+  img.onload=()=>{if(status)status.textContent="Scan this code to open the booklet later. You can also tap the link to read it now."};
+  box.append(img);
 }
 
 /* Prototype PIN gate: this is a convenience lock, not real authentication. */
@@ -666,7 +619,7 @@ ${rewardHTML}<div class="msg ${band==="up"?"up":""}"><p style="margin:0">${msg} 
       <li>How to make a calm plan and when to ask for support</li>
     </ul>
     <p class="note" id="guideQrStatus">Preparing your guide QR…</p>
-    <a class="guide-link" id="guideLink" href="resources/stressless-booklet.pdf" target="_blank" rel="noopener noreferrer">Open the Stress Decoded booklet</a>
+    <a class="guide-link" id="guideLink" href="resources/Booklet_StressDecoded_A5%20%282%29.pdf" target="_blank" rel="noopener noreferrer">Open the Stress Decoded booklet</a>
   </div>
   <div class="guide-qr-wrap">
     <div id="guideQr" aria-label="QR code for the Stress Decoded booklet"></div>
